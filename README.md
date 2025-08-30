@@ -29,6 +29,48 @@ The following features are planned for future releases:
 - Starter Deck Randomization
 - Audio and Music Randomizer
 
+## How to build from source (Windows)
+This solution targets the classic .NET Framework and builds best on Windows.
+
+Prerequisites:
+- Visual Studio 2019 or later with workloads:
+  - .NET desktop development
+  - Optional: ClickOnce Publishing Tools (for publish)
+- .NET Framework targeting packs:
+  - .NET Framework 4.5.2 (for FMLib and ScramblerUI)
+  - .NET Framework 4.6.2 (for FMScrambler_Proto)
+- Alternatively, JetBrains Rider on Windows with the required targeting packs installed.
+
+Steps (Visual Studio / Rider):
+1. Clone the repo: `git clone https://github.com/duke1102/fmscrambler.git`
+2. Open `FM_CardScrambler.sln`.
+3. Restore NuGet packages if prompted (projects use packages.config for MahApps.Metro, ControlzEx, DiscUtils, Nito.AsyncEx, etc.).
+4. Select the solution configuration:
+   - Debug or Release
+   - Any CPU (works) or x64 (ScramblerUI also has x64 configs)
+5. Build the solution.
+6. Run the WPF app project `ScramblerUI` (this produces `FMScrambler.exe`).
+
+Steps (Command line with MSBuild):
+1. Open a "Developer Command Prompt for VS".
+2. Navigate to the repo root.
+3. Restore packages for each packages.config (VS usually handles this; for command line you can use `nuget restore FM_CardScrambler.sln`).
+4. Build: `msbuild FM_CardScrambler.sln /p:Configuration=Release`
+
+One-command automated build (Windows):
+- Double-click `build.cmd` or run from a terminal: `build.cmd` (defaults to Release|AnyCPU)
+- Or use PowerShell directly: `powershell -ExecutionPolicy Bypass -File .\build.ps1 -Configuration Release -Platform AnyCPU -Zip`
+- Artifacts will be placed under `dist\\<Configuration>\\`.
+
+Build outputs:
+- ScramblerUI (main app): `ScramblerUI\bin\Release\FMScrambler.exe`
+- FMLib (library): `FMLib\bin\Release\FMLib.dll`
+- Prototype console: `FMScrambler_Proto\bin\Release\FMScrambler_Proto.exe`
+
+Note:
+- Because projects target .NET Framework 4.5.2/4.6.2, the `dotnet` CLI alone cannot build them unless you have the appropriate MSBuild and targeting packs installed on Windows.
+- For end users who don’t want to build, see the Releases section below for precompiled binaries.
+
 ## Enjoying the tool? Like to support me?
 I'm always happy to see people enjoying the stuff I made, gives me motivation to work on things like this.
 Feel free to recommend the tool to your friends, play it, contribute here, stream it over on Twitch and so on.

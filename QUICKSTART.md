@@ -1,5 +1,7 @@
 ## How to use the fmscrambler
 
+If you want to build from source instead of downloading a release binary, see the "How to build from source (Windows)" section in README.md.
+
 After you have downloaded the current release from the GitHub Release section and extracted it's contents you will find an executable named ```FMScrambler.exe``` you need to run.
 
 ![fmscrambler start](https://i.imgur.com/Hh5hhc5.png)
