@@ -14,6 +14,23 @@ namespace FMLib.Utility
         /// </summary>
 
         public static bool RandomFusions = false;
+        public static bool RandomFusionsFrenchVanilla = false;
+
+        /// <summary>
+        /// Fusion threshold percentage (0..100). Used as ±percent window for attack similarity.
+        /// Default 25. UI should clamp values to this range; setter also enforces bounds.
+        /// </summary>
+        private static int _fusionThresholdPercent = 25;
+        public static int FusionThresholdPercent
+        {
+            get { return _fusionThresholdPercent; }
+            set
+            {
+                if (value < 0) value = 0;
+                if (value > 100) value = 100;
+                _fusionThresholdPercent = value;
+            }
+        }
         /// <summary>
         /// 
         /// </summary>
@@ -127,3 +144,4 @@ namespace FMLib.Utility
         public static Dictionary<char, byte> RDict = new Dictionary<char, byte>();
     }
 }
+

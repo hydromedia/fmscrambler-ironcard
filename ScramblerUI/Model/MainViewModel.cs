@@ -8,27 +8,42 @@ namespace FMScrambler.Model
     {
         public event PropertyChangedEventHandler PropertyChanged = delegate { };
 
+        public MainViewModel()
+        {
+            // Initialize Static flags to reflect default UI settings
+            Static.RandomFusionsFrenchVanilla = _checkboxRandomFusionsFrenchVanilla;
+            Static.RandomFusions = _checkboxRandomFusions;
+            Static.RandomCardDrops = _checkboxRandomCardDrops;
+            Static.RandomDecks = _checkboxRandomDecks;
+            Static.Spoiler = _checkboxSpoilerFiles;
+            Static.FusionThresholdPercent = _fusionThresholdPercent;
+            // Ensure ISO filename preview reflects defaults
+            onIsoCheckbox();
+        }
+
         private string _labelPath = "Nothing selected.";
         private string _textboxSeed;
         private bool _checkboxRandomAttributes;
         private bool _checkboxRandomTypes;
         private bool _checkboxRandomGuardianStars;
         private bool _checkboxGlitchGuardianStars;
-        private bool _checkboxRandomCardDrops;
-        private bool _checkboxRandomDecks;
+        private bool _checkboxRandomCardDrops = true;
+        private bool _checkboxRandomDecks = true;
         private bool _checkboxAttackDefenseRandomizing;
         private bool _checkboxGlitchCards;
         private bool _checkboxRandomEquips;
         private bool _checkboxRandomFusions;
+        private bool _checkboxRandomFusionsFrenchVanilla = true;
         private bool _checkboxRandomStarchips;
         private int _textboxMinAttack = 1000;
+        private int _fusionThresholdPercent = FMLib.Utility.Static.FusionThresholdPercent;
         private int _textboxMaxAttack = 3000;
         private int _textboxMinDefense = 1000;
         private int _textboxMaxDefense = 3000;
         private int _textboxMinCost = 0;
         private int _textboxMaxCost = 999999;
-        private int _textboxMinDropRate = 1;
-        private int _textboxMaxDropRate = 1;
+        private int _textboxMinDropRate = 4;
+        private int _textboxMaxDropRate = 50;
         private bool _checkboxIsoSeed = true;
         private bool _checkboxIsoDate;
         private bool _checkboxIsoOptions;
@@ -163,6 +178,8 @@ namespace FMScrambler.Model
             }
         }
 
+        private bool _suppressMutualExclusion;
+
         public bool CheckboxRandomFusions
         {
             get => _checkboxRandomFusions;
@@ -171,6 +188,52 @@ namespace FMScrambler.Model
                 _checkboxRandomFusions = value;
                 Static.RandomFusions = value;
                 PropertyChanged(this, new PropertyChangedEventArgs("CheckboxRandomFusions"));
+
+                // Enforce mutual exclusivity with French Vanilla
+                if (!_suppressMutualExclusion && value)
+                {
+                    try
+                    {
+                        _suppressMutualExclusion = true;
+                        if (_checkboxRandomFusionsFrenchVanilla)
+                        {
+                            _checkboxRandomFusionsFrenchVanilla = false;
+                            Static.RandomFusionsFrenchVanilla = false;
+                            PropertyChanged(this, new PropertyChangedEventArgs("CheckboxRandomFusionsFrenchVanilla"));
+                        }
+                    }
+                    finally { _suppressMutualExclusion = false; }
+                }
+
+                onIsoCheckbox();
+            }
+        }
+
+        public bool CheckboxRandomFusionsFrenchVanilla
+        {
+            get => _checkboxRandomFusionsFrenchVanilla;
+            set
+            {
+                _checkboxRandomFusionsFrenchVanilla = value;
+                Static.RandomFusionsFrenchVanilla = value;
+                PropertyChanged(this, new PropertyChangedEventArgs("CheckboxRandomFusionsFrenchVanilla"));
+
+                // Enforce mutual exclusivity with Random Fusions
+                if (!_suppressMutualExclusion && value)
+                {
+                    try
+                    {
+                        _suppressMutualExclusion = true;
+                        if (_checkboxRandomFusions)
+                        {
+                            _checkboxRandomFusions = false;
+                            Static.RandomFusions = false;
+                            PropertyChanged(this, new PropertyChangedEventArgs("CheckboxRandomFusions"));
+                        }
+                    }
+                    finally { _suppressMutualExclusion = false; }
+                }
+
                 onIsoCheckbox();
             }
         }
@@ -268,6 +331,20 @@ namespace FMScrambler.Model
         }
 
         public string VersionMeta => $"{Meta.MajorVersion}.{Meta.MinorVersion}.{Meta.PatchVersion} {Meta.VersionInfo}";
+
+        public int FusionThresholdPercent
+        {
+            get => _fusionThresholdPercent;
+            set
+            {
+                if (value < 0) value = 0;
+                if (value > 100) value = 100;
+                _fusionThresholdPercent = value;
+                Static.FusionThresholdPercent = value;
+                PropertyChanged(this, new PropertyChangedEventArgs("FusionThresholdPercent"));
+                onIsoCheckbox();
+            }
+        }
 
         public bool CheckboxIsoSeed
         {

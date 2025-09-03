@@ -4,6 +4,8 @@ using System.IO;
 using System.Linq;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using System.Runtime.Serialization.Json;
+using System.Runtime.Serialization;
 using FMLib.Models;
 using FMLib.Utility;
 
@@ -17,6 +19,41 @@ namespace FMLib.Randomizer
         private readonly Random _random;
         private readonly int _seed;
 
+        // Preloaded JSON data (accessible to other methods)
+        private bool _dataPreloaded;
+        public List<Card> CardInfo { get; private set; } = new List<Card>();
+        public List<Duelist> DuelistInfo { get; private set; } = new List<Duelist>();
+        public List<Fusion> Fusions { get; private set; } = new List<Fusion>();
+
+        // Lookup caches built from Static.Cards after SLUS load (grouped by card Type)
+        private Dictionary<int, List<Card>> _cardsByType;
+        private bool _needsTypeCacheBuild;
+        // Sorted caches for efficient range/closest queries by attack
+        private List<Card> _allCardsSortedByAttack;
+        private Dictionary<int, List<Card>> _cardsByTypeSortedByAttack;
+
+
+        /// <summary>
+        /// Preloads JSON-backed data sets (cards, duelists, fusions) so that other
+        /// methods can access them without touching disk repeatedly.
+        /// </summary>
+        public void PreloadData()
+        {
+            if (_dataPreloaded) return;
+
+            var serializerSvc = new DataSerializationService();
+
+            // Load JSON-backed datasets via the centralized service
+            CardInfo = serializerSvc.LoadCards();
+            DuelistInfo = serializerSvc.LoadDuelists();
+            Fusions = serializerSvc.LoadFusions();
+
+            // We will rebuild type caches after SLUS loads numeric attributes
+            _needsTypeCacheBuild = true;
+
+            _dataPreloaded = true;
+        }
+
         /// <summary>
         /// 
         /// </summary>
@@ -27,6 +64,166 @@ namespace FMLib.Randomizer
             // Initialize RNG with the Seed
             _random = new Random(seed);
             _seed = seed;
+        }
+
+        private void BuildLookupCachesFromStaticCards()
+        {
+            _cardsByType = new Dictionary<int, List<Card>>();
+            _cardsByTypeSortedByAttack = new Dictionary<int, List<Card>>();
+            _allCardsSortedByAttack = new List<Card>();
+
+            if (Static.Cards == null) return;
+            foreach (var c in Static.Cards)
+            {
+                if (c == null) continue;
+                var type = c.Type;
+                List<Card> list;
+                if (!_cardsByType.TryGetValue(type, out list))
+                {
+                    list = new List<Card>();
+                    _cardsByType[type] = list;
+                }
+                list.Add(c);
+            }
+
+            // Build sorted caches
+            foreach (var kvp in _cardsByType)
+            {
+                var sorted = kvp.Value.Where(x => x != null).OrderBy(x => x.Attack).ThenBy(x => x.Id).ToList();
+                _cardsByTypeSortedByAttack[kvp.Key] = sorted;
+                _allCardsSortedByAttack.AddRange(sorted);
+            }
+            _allCardsSortedByAttack = _allCardsSortedByAttack.OrderBy(x => x.Attack).ThenBy(x => x.Id).ToList();
+        }
+
+        private void EnsureTypeCache()
+        {
+            if (_cardsByType == null || _cardsByType.Count == 0 || _needsTypeCacheBuild)
+            {
+                BuildLookupCachesFromStaticCards();
+                _needsTypeCacheBuild = false;
+            }
+        }
+
+        // Binary search: first index with Attack >= target
+        private static int LowerBoundByAttack(List<Card> sorted, int targetAttack)
+        {
+            int lo = 0, hi = sorted.Count; // [lo, hi)
+            while (lo < hi)
+            {
+                int mid = lo + ((hi - lo) >> 1);
+                if (sorted[mid].Attack < targetAttack) lo = mid + 1; else hi = mid;
+            }
+            return lo; // may equal Count
+        }
+
+        private static int UpperBoundByAttack(List<Card> sorted, int targetAttack)
+        {
+            int lo = 0, hi = sorted.Count; // [lo, hi)
+            while (lo < hi)
+            {
+                int mid = lo + ((hi - lo) >> 1);
+                if (sorted[mid].Attack <= targetAttack) lo = mid + 1; else hi = mid;
+            }
+            return lo; // first index with Attack > target
+        }
+
+        private static Card FindClosestByAttack(List<Card> sorted, int targetAttack, int excludeId)
+        {
+            if (sorted == null || sorted.Count == 0) return null;
+            int pos = LowerBoundByAttack(sorted, targetAttack);
+            int left = pos - 1;
+            int right = pos;
+            Card best = null;
+            int bestDiff = int.MaxValue;
+            // Expand outwards until both sides exhausted
+            while (left >= 0 || right < sorted.Count)
+            {
+                // decide which side to check first by comparing diffs if both available
+                int leftDiff = int.MaxValue;
+                int rightDiff = int.MaxValue;
+                if (left >= 0) leftDiff = Math.Abs(sorted[left].Attack - targetAttack);
+                if (right < sorted.Count) rightDiff = Math.Abs(sorted[right].Attack - targetAttack);
+
+                bool checkLeftFirst = leftDiff <= rightDiff;
+                for (int iter = 0; iter < 2; iter++)
+                {
+                    if (checkLeftFirst)
+                    {
+                        if (left >= 0)
+                        {
+                            var c = sorted[left];
+                            if (c != null && c.Id != excludeId)
+                            {
+                                int d = Math.Abs(c.Attack - targetAttack);
+                                if (d < bestDiff)
+                                {
+                                    bestDiff = d;
+                                    best = c;
+                                }
+                                return best; // closest on left is valid
+                            }
+                            left--;
+                        }
+                    }
+                    else
+                    {
+                        if (right < sorted.Count)
+                        {
+                            var c = sorted[right];
+                            if (c != null && c.Id != excludeId)
+                            {
+                                int d = Math.Abs(c.Attack - targetAttack);
+                                if (d < bestDiff)
+                                {
+                                    bestDiff = d;
+                                    best = c;
+                                }
+                                return best; // closest on right is valid
+                            }
+                            right++;
+                        }
+                    }
+                    checkLeftFirst = !checkLeftFirst;
+                }
+            }
+            return best;
+        }
+
+        private Card PickRandomFromRange(List<Card> sorted, int startIdx, int endExclusive, int excludeId)
+        {
+            if (sorted == null) return null;
+            int count = endExclusive - startIdx;
+            if (count <= 0) return null;
+            // Try a few random attempts, then fallback to linear scan
+            for (int tries = 0; tries < 8; tries++)
+            {
+                int pickIdx = startIdx + _random.Next(0, count);
+                var c = sorted[pickIdx];
+                if (c != null && c.Id != excludeId) return c;
+            }
+            for (int i = startIdx; i < endExclusive; i++)
+            {
+                var c = sorted[i];
+                if (c != null && c.Id != excludeId) return c;
+            }
+            return null;
+        }
+
+        private Card PickRandomFromAll(int excludeId)
+        {
+            if (Static.Cards == null || Static.Cards.Length == 0) return null;
+            for (int tries = 0; tries < 16; tries++)
+            {
+                var c = Static.Cards[_random.Next(0, Static.Cards.Length)];
+                if (c != null && c.Id != excludeId) return c;
+            }
+            // fallback linear
+            foreach (var c in Static.Cards)
+            {
+                if (c != null && c.Id != excludeId) return c;
+            }
+            return null;
         }
 
         /// <summary>
@@ -122,7 +319,7 @@ namespace FMLib.Randomizer
                         int num13 = (num3 >> 4 & 3) << 8 | num6;
                         int num15 = (num3 >> 6 & 3) << 8 | num7;
 
-                        Static.Cards[i].Fusions.Add(new Fusion(i + 1, num9 - 1, num11 - 1));
+                        Static.Cards[i].Fusions.Add(new Fusion(i + 1, num9, num11));
                         --num2;
 
                         if (num2 <= 0)
@@ -130,7 +327,7 @@ namespace FMLib.Randomizer
                             continue;
                         }
 
-                        Static.Cards[i].Fusions.Add(new Fusion(i + 1, num13 - 1, num15 - 1));
+                        Static.Cards[i].Fusions.Add(new Fusion(i + 1, num13, num15));
                         --num2;
                     }
                 }
@@ -192,23 +389,34 @@ namespace FMLib.Randomizer
         }
 
         /// <summary>
-        /// 
+        /// Randomizes fusion results according to selected modes.
+        ///
+        /// When Static.RandomFusionsFrenchVanilla is ON, we re-roll each fusion result with a
+        /// constrained, type-aware policy:
+        ///   1) Use a dynamic attack threshold driven by Static.FusionThresholdPercent (0..100).
+        ///      For an original result with attack A, we compute a ±P% window where
+        ///      P = Static.FusionThresholdPercent. If A <= 0, the window is [0..0].
+        ///   2) Selection priority (original excluded when alternatives exist):
+        ///      a. Same-type candidates within the threshold window. If any, pick a random one.
+        ///      b. Otherwise, pick the closest-by-attack card within the same type.
+        ///         This uses pre-sorted per-type lists for O(log N) lookup.
+        ///      c. Otherwise, consider any-type candidates within the threshold window (global list), pick random.
+        ///      d. Otherwise, pick a completely random card from all cards.
+        ///   3) Performance: we maintain pre-cached, sorted lists for quick range and closest queries:
+        ///      - _cardsByTypeSortedByAttack for per-type sorted-by-attack lists
+        ///      - _allCardsSortedByAttack for a global sorted-by-attack list
+        ///
+        /// Notes:
+        /// - We always avoid keeping the exact original result unless no alternative exists.
+        /// - Random selection uses uniform RNG over the candidate subset.
         /// </summary>
         public void RandomizeFusions()
         {
-            if (Static.RandomFusions)
-            {
-                for (int i = 0; i < 722; i++)
-                {
-                    foreach (Fusion t in Static.Cards[i].Fusions)
-                    {
-                        // FUSION RANDOMIZING
-                        t.Cards2 = _random.Next(Static.HighId ? 1 : i, Static.CardCount);
-                        t.Result = _random.Next(Static.HighId ? 1 : i, Static.CardCount);
-                    }
-                }
-            }
+            // Delegate to service to keep concerns separated
+            var service = new FusionsRandomizationService(_random);
+            service.RandomizeFusions();
         }
+        
 
         /// <summary>
         /// 
@@ -221,49 +429,8 @@ namespace FMLib.Randomizer
         /// <param name="maxCost"></param>
         public void RandomizeCardInfo(int minAtk = 1000, int maxAtk = 3000, int minDef = 1000, int maxDef = 3000, int minCost = 1, int maxCost = 999999)
         {
-            for (int i = 0; i < 722; i++)
-            {
-                // ATK/DEF RANDOMIZING
-                if (Static.RandomAtkdef)
-                {
-                    Static.Cards[i].Attack = _random.Next(minAtk, maxAtk);
-
-                    Static.Cards[i].Defense = _random.Next(minDef, maxDef);
-                }
-
-                if (Static.GlitchAttributes)
-                {
-                    Static.Cards[i].Attribute = _random.Next(1, 15);
-                }
-
-                if (Static.RandomGuardianStars)
-                {
-                    Static.Cards[i].GuardianStar1 = _random.Next(1, 25);
-                    Static.Cards[i].GuardianStar2 = _random.Next(1, 25);
-                }
-
-                if (Static.RandomTypes)
-                {
-                    Static.Cards[i].Type = _random.Next(1, 25);
-                }
-
-                if (Static.RandomEquips)
-                {
-                    for (int j = 0; j < _random.Next(20); j++)
-                    {
-                        int rando = _random.Next(1, 722);
-                        Static.Cards[i].Equips.Add(rando);
-                    }
-                }
-
-                if (Static.RandomStarchips)
-                {
-                    foreach (Card card in Static.Cards)
-                    {
-                        card.Starchip.Cost = _random.Next(minCost, maxCost);
-                    }
-                }
-            }
+            var service = new CardStatsRandomizationService(_random);
+            service.Randomize(minAtk, maxAtk, minDef, maxDef, minCost, maxCost);
         }
 
         /// <summary>
@@ -273,26 +440,8 @@ namespace FMLib.Randomizer
         /// <param name="maxDropRate"></param>
         public void RandomizeCardDrops(int minDropRate = 1, int maxDropRate = 1)
         {
-            if (Static.RandomCardDrops)
-            { 
-                foreach (Duelist t1 in Static.Duelist)
-                {
-                    var total_rate = 0;
-                    while (true)
-                    {
-                        var rate = _random.Next(minDropRate, maxDropRate);
-                        if (total_rate + rate > 2048)
-                        {
-                            rate = 2048 - total_rate;
-                        }
-                        t1.Drop.BcdPow[_random.Next(0, 722)]+= rate;
-                        t1.Drop.SaPow[_random.Next(0, 722)] += rate;
-                        t1.Drop.SaTec[_random.Next(0, 722)] += rate;
-                        total_rate += rate;
-                        if (total_rate == 2048) break;
-                    }
-                }
-            }
+            var service = new CardDropsRandomizationService(_random);
+            service.Randomize(minDropRate, maxDropRate);
         }
 
         /// <summary>
@@ -300,16 +449,8 @@ namespace FMLib.Randomizer
         /// </summary>
         public void RandomizeDuelistDecks()
         {
-            if (Static.RandomDecks)
-            {
-                foreach (Duelist t1 in Static.Duelist)
-                {
-                    for (int ix = 0; ix < 2048; ix++)
-                    {
-                        t1.Deck[_random.Next(0, 722)]++;
-                    }
-                }
-            }
+            var service = new DuelistDeckRandomizationService(_random);
+            service.Randomize();
         }
 
         /// <summary>
@@ -746,16 +887,27 @@ namespace FMLib.Randomizer
         /// <returns></returns>
         public bool PerformScrambling(int minAtk = 0, int maxAtk = 0, int minDef = 0, int maxDef = 0, int minCost = 0, int maxCost = 999999, int minDropRate = 1, int maxDropRate = 1)
         {
+            // Ensure JSON datasets are preloaded and accessible
+            PreloadData();
+
             LoadDataFromSlus();
             LoadDataFromWaMrg();
-            RandomizeFusions();
-            RandomizeCardInfo(minAtk, maxAtk, minDef, maxDef, minCost, maxCost);
-            RandomizeCardDrops(minDropRate, maxDropRate);
-            RandomizeDuelistDecks();
+
+            // Use services for domain-specific randomization steps
+            var fusionSvc = new FusionsRandomizationService(_random);
+            var statsSvc = new CardStatsRandomizationService(_random);
+            var dropsSvc = new CardDropsRandomizationService(_random);
+            var decksSvc = new DuelistDeckRandomizationService(_random);
+
+            fusionSvc.RandomizeFusions();
+            statsSvc.Randomize(minAtk, maxAtk, minDef, maxDef, minCost, maxCost);
+            dropsSvc.Randomize(minDropRate, maxDropRate);
+            decksSvc.Randomize();
+
             WriteChangesToFile();
             if (Static.Spoiler)
             {
-                if (Static.RandomFusions) { WriteFusionSpoilerFile(); /*WriteHtmlFusionSpoilerFile();*/ }
+                if (Static.RandomFusions || Static.RandomFusionsFrenchVanilla) { WriteFusionSpoilerFile(); /*WriteHtmlFusionSpoilerFile();*/ }
                 if (Static.RandomStarchips) WriteStarchipSpoilerFile();
                 if (Static.RandomCardDrops) WriteDropsSpoilerFile();
             }

@@ -41,16 +41,15 @@ namespace FMScrambler
             {
                 lbl_path.Content = Path.GetDirectoryName(dlg.FileName);
 
-                MessageBox.Show("Extracting game data can take a minute... please wait.", "Extracting data",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
+                // Removed modal popups; use progress overlay and log instead
+                Logger.Info("Extracting game data... this may take a minute.");
                 pgr_back.Visibility = Visibility.Visible;
 
                 BinChunk chunker = new BinChunk();
                 await Task.Run(() => chunker.ExtractBin(dlg.FileName));
 
                 pgr_back.Visibility = Visibility.Hidden;
-                MessageBox.Show("Extracting game data complete.", "Extracting data",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
+                Logger.Info("Extracting game data complete.");
                 Static.UsedIso = true;
 
                 btn_patchiso.IsEnabled = false;

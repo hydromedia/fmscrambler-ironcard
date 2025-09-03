@@ -1,12 +1,20 @@
-﻿namespace FMLib.Models
+﻿using System.Runtime.Serialization;
+
+namespace FMLib.Models
 {
     /// <summary>
     /// Fusion Model Class
     /// </summary>
+    [DataContract]
     public class Fusion
     {
         /// <summary>
-        /// Constructor
+        /// Default constructor for serializers
+        /// </summary>
+        public Fusion() { }
+
+        /// <summary>
+        /// Convenience constructor
         /// </summary>
         /// <param name="card1">First Card Material</param>
         /// <param name="card2">Second Card Material</param>
@@ -19,18 +27,27 @@
         }
 
         /// <summary>
+        /// Fusion record identifier from JSON (fusionCardId)
+        /// </summary>
+        [DataMember(Name = "fusionCardId")] 
+        public int FusionId { get; set; }
+
+        /// <summary>
         /// First Card Material ID as Integer
         /// </summary>
+        [DataMember(Name = "material1")]
         public int Cards1 { set; get; }
 
         /// <summary>
         /// Second Card Material ID as Integer
         /// </summary>
+        [DataMember(Name = "material2")]
         public int Cards2 { set; get; }
 
         /// <summary>
         /// Resulting Fusion ID as Integer
         /// </summary>
+        [DataMember(Name = "result")]
         public int Result { set; get; }
 
     }

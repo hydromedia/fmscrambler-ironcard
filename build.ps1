@@ -124,11 +124,25 @@ function Build-Projects($msbuildExe, [string[]]$projectPaths, $cfg, $plat) {
 function Collect-Artifacts($cfg, $plat) {
     Write-Header 'Collecting build artifacts'
     $distRoot = Join-Path $PSScriptRoot 'dist'
-    if (Test-Path $distRoot) { Remove-Item -Recurse -Force $distRoot }
-    New-Item -ItemType Directory -Path $distRoot | Out-Null
+    if (Test-Path $distRoot) {
+        try {
+            Remove-Item -Recurse -Force -ErrorAction Stop $distRoot
+        } catch {
+            Write-Warning ("Could not clean dist folder: " + $_.Exception.Message + " — continuing with existing contents.")
+        }
+    }
+    if (-not (Test-Path $distRoot)) { New-Item -ItemType Directory -Path $distRoot | Out-Null }
 
     $relRoot = Join-Path $distRoot $cfg
-    New-Item -ItemType Directory -Path $relRoot | Out-Null
+    # Clean specific configuration folder to avoid stale files
+    if (Test-Path $relRoot) {
+        try {
+            Remove-Item -Recurse -Force -ErrorAction Stop $relRoot
+        } catch {
+            Write-Warning ("Could not fully clean dist configuration folder '" + $relRoot + "': " + $_.Exception.Message + " — attempting to proceed.")
+        }
+    }
+    if (-not (Test-Path $relRoot)) { New-Item -ItemType Directory -Path $relRoot | Out-Null }
 
     # Determine UI output path; prefer x64 layout when Platform=x64
     $uiOutCandidates = @()
@@ -141,23 +155,43 @@ function Collect-Artifacts($cfg, $plat) {
     $libOut = Join-Path $PSScriptRoot "FMLib\bin\$cfg"
     $protoOut = Join-Path $PSScriptRoot "FMScrambler_Proto\bin\$cfg"
 
+    # Ensure Data folder is present in bin output for runtime resolution
+    $dataSrc = Join-Path $PSScriptRoot 'FMLib\Data'
+    if ($uiOut -and (Test-Path $dataSrc)) {
+        $binData = Join-Path $uiOut 'Data'
+        if (-not (Test-Path $binData)) { New-Item -ItemType Directory -Path $binData | Out-Null }
+        Copy-Item -Recurse -Force (Join-Path $dataSrc '*') $binData
+    }
+
     if ($uiOut) {
         $uiDist = Join-Path $relRoot 'FMScrambler'
-        New-Item -ItemType Directory -Path $uiDist | Out-Null
+        if (-not (Test-Path $uiDist)) { New-Item -ItemType Directory -Path $uiDist | Out-Null }
         Copy-Item -Recurse -Force (Join-Path $uiOut '*') $uiDist
+        # Also include Data folder inside dist app directory
+        if (Test-Path $dataSrc) {
+            $distData = Join-Path $uiDist 'Data'
+            if (-not (Test-Path $distData)) { New-Item -ItemType Directory -Path $distData | Out-Null }
+            Copy-Item -Recurse -Force (Join-Path $dataSrc '*') $distData
+        }
     } else {
         Write-Warning "UI output folder not found. Checked: $($uiOutCandidates -join ', ')"
     }
 
     if (Test-Path $protoOut) {
         $protoDist = Join-Path $relRoot 'FMScrambler_Proto'
-        New-Item -ItemType Directory -Path $protoDist | Out-Null
+        if (-not (Test-Path $protoDist)) { New-Item -ItemType Directory -Path $protoDist | Out-Null }
         Copy-Item -Recurse -Force (Join-Path $protoOut '*') $protoDist
+        # Include Data for proto as well (optional)
+        if (Test-Path $dataSrc) {
+            $protoData = Join-Path $protoDist 'Data'
+            if (-not (Test-Path $protoData)) { New-Item -ItemType Directory -Path $protoData | Out-Null }
+            Copy-Item -Recurse -Force (Join-Path $dataSrc '*') $protoData
+        }
     }
 
     if (Test-Path $libOut) {
         $libDist = Join-Path $relRoot 'FMLib'
-        New-Item -ItemType Directory -Path $libDist | Out-Null
+        if (-not (Test-Path $libDist)) { New-Item -ItemType Directory -Path $libDist | Out-Null }
         Copy-Item -Recurse -Force (Join-Path $libOut '*') $libDist
     }
 
