@@ -88,52 +88,9 @@ namespace FMLib.Randomizer
                     var origResult = Static.Cards[origResultId - 1];
                     if (origResult == null) continue;
 
-                    int targetType = origResult.Type;
-                    int atk = origResult.Attack;
-                    int minAtk, maxAtk;
-                    if (atk <= 0)
-                    {
-                        minAtk = 0; maxAtk = 0;
-                    }
-                    else
-                    {
-                        int pct = Static.FusionThresholdPercent;
-                        int delta = (int)Math.Ceiling(atk * (pct / 100.0));
-                        minAtk = Math.Max(0, atk - delta);
-                        maxAtk = atk + delta;
-                    }
-
-                    Card chosen = null;
-                    string caseLabel = null;
-                    if (_cardsByTypeSortedByAttack != null && _cardsByTypeSortedByAttack.TryGetValue(targetType, out var sameSorted))
-                    {
-                        int start = FMRandomizationUtils.LowerBoundByAttack(sameSorted, minAtk);
-                        int end = FMRandomizationUtils.UpperBoundByAttack(sameSorted, maxAtk);
-                        chosen = FMRandomizationUtils.PickRandomFromRange(sameSorted, start, end, origResultId, _rng);
-                        if (chosen != null) caseLabel = "Case1-SameTypeInRange";
-
-                        if (chosen == null)
-                        {
-                            chosen = FMRandomizationUtils.FindClosestByAttack(sameSorted, atk, origResultId);
-                            if (chosen != null) caseLabel = "Case2-ClosestSameType";
-                        }
-                    }
-
-                    if (chosen == null)
-                    {
-                        var candidates = Static.Cards.Where(c => c != null && c.Id != origResultId && c.Attack >= minAtk && c.Attack <= maxAtk).ToList();
-                        if (candidates.Count > 0)
-                        {
-                            chosen = candidates[_rng.Next(0, candidates.Count)];
-                            caseLabel = "Case3-AnyTypeInRange";
-                        }
-                    }
-
-                    if (chosen == null)
-                    {
-                        chosen = FMRandomizationUtils.PickRandomFromAll(origResultId, _rng);
-                        if (chosen != null) caseLabel = "Case4-FullyRandom";
-                    }
+                    // Delegate selection to the centralized French Vanilla utility
+                    string caseLabel;
+                    var chosen = FrenchVanillaUtils.ChooseReplacementForFusion(origResult, origResultId, _rng, _cardsByTypeSortedByAttack, out caseLabel);
 
                     if (chosen != null)
                     {

@@ -254,3 +254,6 @@ paket-files/
 
 # Releases
 dist/
+
+# Coding agents
+.junie/

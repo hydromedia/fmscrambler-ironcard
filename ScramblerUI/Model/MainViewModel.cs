@@ -17,6 +17,13 @@ namespace FMScrambler.Model
             Static.RandomDecks = _checkboxRandomDecks;
             Static.Spoiler = _checkboxSpoilerFiles;
             Static.FusionThresholdPercent = _fusionThresholdPercent;
+            // Initialize new stats-by-totals flags
+            Static.RandomStatsByTotals = _checkboxRandomStatsByTotals;
+            Static.RandomStatVariance = _randomStatVariance;
+            Static.MaximumStatVariance = _maximumStatVariance;
+            // Initialize new French Vanilla toggles for Drops/Decks
+            Static.RandomDropsFrenchVanilla = _checkboxRandomDropsFrenchVanilla;
+            Static.RandomDecksFrenchVanilla = _checkboxRandomDecksFrenchVanilla;
             // Ensure ISO filename preview reflects defaults
             onIsoCheckbox();
         }
@@ -36,6 +43,9 @@ namespace FMScrambler.Model
         private bool _checkboxRandomFusionsFrenchVanilla = true;
         private bool _checkboxRandomStarchips;
         private int _textboxMinAttack = 1000;
+        // New FV toggles for Drops/Decks
+        private bool _checkboxRandomDropsFrenchVanilla;
+        private bool _checkboxRandomDecksFrenchVanilla;
         private int _fusionThresholdPercent = FMLib.Utility.Static.FusionThresholdPercent;
         private int _textboxMaxAttack = 3000;
         private int _textboxMinDefense = 1000;
@@ -49,6 +59,11 @@ namespace FMScrambler.Model
         private bool _checkboxIsoOptions;
         private bool _checkboxSpoilerFiles = true;
         private string _labelIsoExample = "fmscrambler[12345678].bin";
+
+        // New Stat Totals mode backing fields
+        private bool _checkboxRandomStatsByTotals;
+        private int _randomStatVariance = FMLib.Utility.Static.RandomStatVariance;
+        private int _maximumStatVariance = FMLib.Utility.Static.MaximumStatVariance;
 
         public string LabelPath
         {
@@ -142,6 +157,32 @@ namespace FMScrambler.Model
             }
         }
 
+        // New: French Vanilla Drops toggle
+        public bool CheckboxRandomDropsFrenchVanilla
+        {
+            get => _checkboxRandomDropsFrenchVanilla;
+            set
+            {
+                _checkboxRandomDropsFrenchVanilla = value;
+                Static.RandomDropsFrenchVanilla = value;
+                PropertyChanged(this, new PropertyChangedEventArgs("CheckboxRandomDropsFrenchVanilla"));
+                onIsoCheckbox();
+            }
+        }
+
+        // New: French Vanilla Decks toggle
+        public bool CheckboxRandomDecksFrenchVanilla
+        {
+            get => _checkboxRandomDecksFrenchVanilla;
+            set
+            {
+                _checkboxRandomDecksFrenchVanilla = value;
+                Static.RandomDecksFrenchVanilla = value;
+                PropertyChanged(this, new PropertyChangedEventArgs("CheckboxRandomDecksFrenchVanilla"));
+                onIsoCheckbox();
+            }
+        }
+
         public bool CheckboxAttackDefenseRandomizing
         {
             get => _checkboxAttackDefenseRandomizing;
@@ -151,6 +192,45 @@ namespace FMScrambler.Model
                 Static.RandomAtkdef = value;
                 PropertyChanged(this, new PropertyChangedEventArgs("CheckboxAttackDefenseRandomizing"));
                 onIsoCheckbox();
+            }
+        }
+
+        // New: Stats by Totals mode
+        public bool CheckboxRandomStatsByTotals
+        {
+            get => _checkboxRandomStatsByTotals;
+            set
+            {
+                _checkboxRandomStatsByTotals = value;
+                Static.RandomStatsByTotals = value;
+                PropertyChanged(this, new PropertyChangedEventArgs("CheckboxRandomStatsByTotals"));
+                onIsoCheckbox();
+            }
+        }
+
+        public int RandomStatVariance
+        {
+            get => _randomStatVariance;
+            set
+            {
+                if (value < 0) value = 0;
+                if (value > 100) value = 100;
+                _randomStatVariance = value;
+                Static.RandomStatVariance = value;
+                PropertyChanged(this, new PropertyChangedEventArgs("RandomStatVariance"));
+            }
+        }
+
+        public int MaximumStatVariance
+        {
+            get => _maximumStatVariance;
+            set
+            {
+                if (value < 1) value = 1;
+                if (value > 10) value = 10;
+                _maximumStatVariance = value;
+                Static.MaximumStatVariance = value;
+                PropertyChanged(this, new PropertyChangedEventArgs("MaximumStatVariance"));
             }
         }
 

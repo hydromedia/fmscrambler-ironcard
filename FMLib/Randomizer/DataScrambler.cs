@@ -319,7 +319,7 @@ namespace FMLib.Randomizer
                         int num13 = (num3 >> 4 & 3) << 8 | num6;
                         int num15 = (num3 >> 6 & 3) << 8 | num7;
 
-                        Static.Cards[i].Fusions.Add(new Fusion(i + 1, num9, num11));
+                        Static.Cards[i].Fusions.Add(new Fusion(i + 1, num9 - 1, num11 - 1));
                         --num2;
 
                         if (num2 <= 0)
@@ -327,7 +327,7 @@ namespace FMLib.Randomizer
                             continue;
                         }
 
-                        Static.Cards[i].Fusions.Add(new Fusion(i + 1, num13, num15));
+                        Static.Cards[i].Fusions.Add(new Fusion(i + 1, num13 - 1, num15 - 1));
                         --num2;
                     }
                 }

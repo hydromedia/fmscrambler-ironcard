@@ -79,6 +79,27 @@ namespace FMLib.Utility
         /// 
         /// </summary>
         public static bool RandomAtkdef = false;
+
+        // New stats randomization approach (by totals)
+        public static bool RandomStatsByTotals = false;
+        // Percentage variance for total stats delta (0..100 typical). Example: 20 => ±20% of total.
+        private static int _randomStatVariance = 20;
+        public static int RandomStatVariance
+        {
+            get { return _randomStatVariance; }
+            set { _randomStatVariance = value < 0 ? 0 : value; }
+        }
+        // Maximum per-stat multiplier cap. Example: 2 => cap each stat at 2x its original value.
+        private static int _maximumStatVariance = 2;
+        public static int MaximumStatVariance
+        {
+            get { return _maximumStatVariance; }
+            set { _maximumStatVariance = value < 1 ? 1 : value; }
+        }
+
+        // French Vanilla modes for drops and decks
+        public static bool RandomDropsFrenchVanilla = false;
+        public static bool RandomDecksFrenchVanilla = false;
         /// <summary>
         /// 
         /// </summary>

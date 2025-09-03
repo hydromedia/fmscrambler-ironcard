@@ -74,11 +74,11 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Disc\BinChunk.cs" />
     <Compile Include="Disc\CueFile.cs" />
-    <Compile Include="Randomizer\DuelistDeckRandomizationService.cs" />
     <Compile Include="Randomizer\FusionsRandomizationService.cs" />
     <Compile Include="Randomizer\DuelistDeckRandomizationService.cs" />
     <Compile Include="Randomizer\ImagePatcher.cs" />
     <Compile Include="Utility\FMRandomizationUtils.cs" />
+    <Compile Include="Utility\FrenchVanillaUtils.cs" />
     <Compile Include="Utility\FusionIndex.cs" />
     <Compile Include="Utility\DataSerializationService.cs" />
     <Compile Include="Utility\MainView.cs" />

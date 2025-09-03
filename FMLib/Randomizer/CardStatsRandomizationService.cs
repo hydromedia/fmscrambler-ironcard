@@ -20,26 +20,61 @@ namespace FMLib.Randomizer
         {
             for (int i = 0; i < 722; i++)
             {
-                if (Static.RandomAtkdef)
+                var card = Static.Cards[i];
+                if (card == null) continue;
+
+                if (Static.RandomStatsByTotals)
                 {
-                    Static.Cards[i].Attack = _rng.Next(minAtk, maxAtk);
-                    Static.Cards[i].Defense = _rng.Next(minDef, maxDef);
+                    int origAtk = card.Attack;
+                    int origDef = card.Defense;
+                    long total = (long)origAtk + origDef;
+
+                    // percent in [-variance, +variance]
+                    int varPct = Static.RandomStatVariance;
+                    int pct = _rng.Next(-varPct, varPct + 1);
+                    // compute delta total, integer rounding
+                    long deltaTotal = (long)Math.Round(total * (pct / 100.0));
+
+                    // split randomly between atk/def
+                    int split = _rng.Next(0, Math.Abs((int)deltaTotal) + 1);
+                    if (deltaTotal < 0) split = -split;
+                    long deltaAtk = split;
+                    long deltaDef = deltaTotal - deltaAtk;
+
+                    long newAtkL = origAtk + deltaAtk;
+                    long newDefL = origDef + deltaDef;
+
+                    // caps
+                    long atkCap = (long)origAtk * Static.MaximumStatVariance;
+                    long defCap = (long)origDef * Static.MaximumStatVariance;
+                    if (newAtkL > atkCap) newAtkL = atkCap;
+                    if (newDefL > defCap) newDefL = defCap;
+                    if (newAtkL < 0) newAtkL = 0;
+                    if (newDefL < 0) newDefL = 0;
+
+                    card.Attack = (int)newAtkL;
+                    card.Defense = (int)newDefL;
+                }
+                else if (Static.RandomAtkdef)
+                {
+                    card.Attack = _rng.Next(minAtk, maxAtk);
+                    card.Defense = _rng.Next(minDef, maxDef);
                 }
 
                 if (Static.GlitchAttributes)
                 {
-                    Static.Cards[i].Attribute = _rng.Next(1, 15);
+                    card.Attribute = _rng.Next(1, 15);
                 }
 
                 if (Static.RandomGuardianStars)
                 {
-                    Static.Cards[i].GuardianStar1 = _rng.Next(1, 25);
-                    Static.Cards[i].GuardianStar2 = _rng.Next(1, 25);
+                    card.GuardianStar1 = _rng.Next(1, 25);
+                    card.GuardianStar2 = _rng.Next(1, 25);
                 }
 
                 if (Static.RandomTypes)
                 {
-                    Static.Cards[i].Type = _rng.Next(1, 25);
+                    card.Type = _rng.Next(1, 25);
                 }
 
                 if (Static.RandomEquips)
@@ -47,15 +82,16 @@ namespace FMLib.Randomizer
                     for (int j = 0; j < _rng.Next(20); j++)
                     {
                         int rando = _rng.Next(1, 722);
-                        Static.Cards[i].Equips.Add(rando);
+                        card.Equips.Add(rando);
                     }
                 }
 
                 if (Static.RandomStarchips)
                 {
-                    foreach (Card card in Static.Cards)
+                    foreach (Card c in Static.Cards)
                     {
-                        card.Starchip.Cost = _rng.Next(minCost, maxCost);
+                        if (c == null) continue;
+                        c.Starchip.Cost = _rng.Next(minCost, maxCost);
                     }
                 }
             }
