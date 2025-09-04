@@ -19,40 +19,34 @@ namespace FMLib.Randomizer
         private readonly Random _random;
         private readonly int _seed;
 
-        // Preloaded JSON data (accessible to other methods)
-        private bool _dataPreloaded;
-        public List<Card> CardInfo { get; private set; } = new List<Card>();
-        public List<Duelist> DuelistInfo { get; private set; } = new List<Duelist>();
-        public List<Fusion> Fusions { get; private set; } = new List<Fusion>();
-
-        // Lookup caches built from Static.Cards after SLUS load (grouped by card Type)
-        private Dictionary<int, List<Card>> _cardsByType;
-        private bool _needsTypeCacheBuild;
-        // Sorted caches for efficient range/closest queries by attack
-        private List<Card> _allCardsSortedByAttack;
-        private Dictionary<int, List<Card>> _cardsByTypeSortedByAttack;
+        // // Preloaded JSON data (accessible to other methods)
+        // private bool _dataPreloaded;
+        // public List<Card> CardInfo { get; private set; } = new List<Card>();
+        // public List<Duelist> DuelistInfo { get; private set; } = new List<Duelist>();
+        // public List<Fusion> Fusions { get; private set; } = new List<Fusion>();
 
 
-        /// <summary>
-        /// Preloads JSON-backed data sets (cards, duelists, fusions) so that other
-        /// methods can access them without touching disk repeatedly.
-        /// </summary>
-        public void PreloadData()
-        {
-            if (_dataPreloaded) return;
 
-            var serializerSvc = new DataSerializationService();
-
-            // Load JSON-backed datasets via the centralized service
-            CardInfo = serializerSvc.LoadCards();
-            DuelistInfo = serializerSvc.LoadDuelists();
-            Fusions = serializerSvc.LoadFusions();
-
-            // We will rebuild type caches after SLUS loads numeric attributes
-            _needsTypeCacheBuild = true;
-
-            _dataPreloaded = true;
-        }
+        // /// <summary>
+        // /// Preloads JSON-backed data sets (cards, duelists, fusions) so that other
+        // /// methods can access them without touching disk repeatedly.
+        // /// </summary>
+        // public void PreloadData()
+        // {
+        //     if (_dataPreloaded) return;
+        //
+        //     var serializerSvc = new DataSerializationService();
+        //
+        //     // Load JSON-backed datasets via the centralized service
+        //     CardInfo = serializerSvc.LoadCards();
+        //     DuelistInfo = serializerSvc.LoadDuelists();
+        //     Fusions = serializerSvc.LoadFusions();
+        //
+        //     // We will rebuild type caches after SLUS loads numeric attributes
+        //     _needsTypeCacheBuild = true;
+        //
+        //     _dataPreloaded = true;
+        // }
 
         /// <summary>
         /// 
@@ -64,166 +58,6 @@ namespace FMLib.Randomizer
             // Initialize RNG with the Seed
             _random = new Random(seed);
             _seed = seed;
-        }
-
-        private void BuildLookupCachesFromStaticCards()
-        {
-            _cardsByType = new Dictionary<int, List<Card>>();
-            _cardsByTypeSortedByAttack = new Dictionary<int, List<Card>>();
-            _allCardsSortedByAttack = new List<Card>();
-
-            if (Static.Cards == null) return;
-            foreach (var c in Static.Cards)
-            {
-                if (c == null) continue;
-                var type = c.Type;
-                List<Card> list;
-                if (!_cardsByType.TryGetValue(type, out list))
-                {
-                    list = new List<Card>();
-                    _cardsByType[type] = list;
-                }
-                list.Add(c);
-            }
-
-            // Build sorted caches
-            foreach (var kvp in _cardsByType)
-            {
-                var sorted = kvp.Value.Where(x => x != null).OrderBy(x => x.Attack).ThenBy(x => x.Id).ToList();
-                _cardsByTypeSortedByAttack[kvp.Key] = sorted;
-                _allCardsSortedByAttack.AddRange(sorted);
-            }
-            _allCardsSortedByAttack = _allCardsSortedByAttack.OrderBy(x => x.Attack).ThenBy(x => x.Id).ToList();
-        }
-
-        private void EnsureTypeCache()
-        {
-            if (_cardsByType == null || _cardsByType.Count == 0 || _needsTypeCacheBuild)
-            {
-                BuildLookupCachesFromStaticCards();
-                _needsTypeCacheBuild = false;
-            }
-        }
-
-        // Binary search: first index with Attack >= target
-        private static int LowerBoundByAttack(List<Card> sorted, int targetAttack)
-        {
-            int lo = 0, hi = sorted.Count; // [lo, hi)
-            while (lo < hi)
-            {
-                int mid = lo + ((hi - lo) >> 1);
-                if (sorted[mid].Attack < targetAttack) lo = mid + 1; else hi = mid;
-            }
-            return lo; // may equal Count
-        }
-
-        private static int UpperBoundByAttack(List<Card> sorted, int targetAttack)
-        {
-            int lo = 0, hi = sorted.Count; // [lo, hi)
-            while (lo < hi)
-            {
-                int mid = lo + ((hi - lo) >> 1);
-                if (sorted[mid].Attack <= targetAttack) lo = mid + 1; else hi = mid;
-            }
-            return lo; // first index with Attack > target
-        }
-
-        private static Card FindClosestByAttack(List<Card> sorted, int targetAttack, int excludeId)
-        {
-            if (sorted == null || sorted.Count == 0) return null;
-            int pos = LowerBoundByAttack(sorted, targetAttack);
-            int left = pos - 1;
-            int right = pos;
-            Card best = null;
-            int bestDiff = int.MaxValue;
-            // Expand outwards until both sides exhausted
-            while (left >= 0 || right < sorted.Count)
-            {
-                // decide which side to check first by comparing diffs if both available
-                int leftDiff = int.MaxValue;
-                int rightDiff = int.MaxValue;
-                if (left >= 0) leftDiff = Math.Abs(sorted[left].Attack - targetAttack);
-                if (right < sorted.Count) rightDiff = Math.Abs(sorted[right].Attack - targetAttack);
-
-                bool checkLeftFirst = leftDiff <= rightDiff;
-                for (int iter = 0; iter < 2; iter++)
-                {
-                    if (checkLeftFirst)
-                    {
-                        if (left >= 0)
-                        {
-                            var c = sorted[left];
-                            if (c != null && c.Id != excludeId)
-                            {
-                                int d = Math.Abs(c.Attack - targetAttack);
-                                if (d < bestDiff)
-                                {
-                                    bestDiff = d;
-                                    best = c;
-                                }
-                                return best; // closest on left is valid
-                            }
-                            left--;
-                        }
-                    }
-                    else
-                    {
-                        if (right < sorted.Count)
-                        {
-                            var c = sorted[right];
-                            if (c != null && c.Id != excludeId)
-                            {
-                                int d = Math.Abs(c.Attack - targetAttack);
-                                if (d < bestDiff)
-                                {
-                                    bestDiff = d;
-                                    best = c;
-                                }
-                                return best; // closest on right is valid
-                            }
-                            right++;
-                        }
-                    }
-                    checkLeftFirst = !checkLeftFirst;
-                }
-            }
-            return best;
-        }
-
-        private Card PickRandomFromRange(List<Card> sorted, int startIdx, int endExclusive, int excludeId)
-        {
-            if (sorted == null) return null;
-            int count = endExclusive - startIdx;
-            if (count <= 0) return null;
-            // Try a few random attempts, then fallback to linear scan
-            for (int tries = 0; tries < 8; tries++)
-            {
-                int pickIdx = startIdx + _random.Next(0, count);
-                var c = sorted[pickIdx];
-                if (c != null && c.Id != excludeId) return c;
-            }
-            for (int i = startIdx; i < endExclusive; i++)
-            {
-                var c = sorted[i];
-                if (c != null && c.Id != excludeId) return c;
-            }
-            return null;
-        }
-
-        private Card PickRandomFromAll(int excludeId)
-        {
-            if (Static.Cards == null || Static.Cards.Length == 0) return null;
-            for (int tries = 0; tries < 16; tries++)
-            {
-                var c = Static.Cards[_random.Next(0, Static.Cards.Length)];
-                if (c != null && c.Id != excludeId) return c;
-            }
-            // fallback linear
-            foreach (var c in Static.Cards)
-            {
-                if (c != null && c.Id != excludeId) return c;
-            }
-            return null;
         }
 
         /// <summary>
@@ -888,7 +722,7 @@ namespace FMLib.Randomizer
         public bool PerformScrambling(int minAtk = 0, int maxAtk = 0, int minDef = 0, int maxDef = 0, int minCost = 0, int maxCost = 999999, int minDropRate = 1, int maxDropRate = 1)
         {
             // Ensure JSON datasets are preloaded and accessible
-            PreloadData();
+            // PreloadData();
 
             LoadDataFromSlus();
             LoadDataFromWaMrg();

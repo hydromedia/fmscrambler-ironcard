@@ -83,3 +83,28 @@ On rare occasions I also stream random stuff on Twitch. Maybe in the future I'll
 You can find a precompiled binary under this direct link => [Download](https://github.com/duke1102/fmscrambler/releases/download/0.1.9/fmscrambler-alpha-019.zip)
 
 Or by clicking on the "Releases" menu point.
+
+
+## Running Tests
+
+This repository’s tests are executed via the FMTests assembly, which is a console-based test harness. It discovers MSTest-style [TestClass]/[TestMethod] tests via reflection and runs them when the FMTests executable is launched.
+
+Run tests via IDE:
+- Set the Startup Project to FMTests.
+- Run (or Ctrl+F5). The console will print [PASS]/[FAIL] lines and a summary.
+
+Run tests via PowerShell (Release):
+- msbuild FM_CardScrambler.sln /p:Configuration=Release
+- .\FMTests\bin\Release\FMTests.exe
+
+Run tests via PowerShell (Debug):
+- msbuild FM_CardScrambler.sln /p:Configuration=Debug
+- .\FMTests\bin\Debug\FMTests.exe
+
+Using the build script (Release):
+- powershell -ExecutionPolicy Bypass -File .\build.ps1 -Configuration Release -Platform AnyCPU
+- .\FMTests\bin\Release\FMTests.exe
+
+Notes:
+- Because FMTests is a self-hosted console runner (not using Visual Studio Test Adapters), generic test runners or IDE test explorers may not automatically detect these tests. Execute FMTests.exe directly to run the suite.
+- The output ends with a summary like: [RESULT] Total: 27, Passed: 27, Failed: 0.

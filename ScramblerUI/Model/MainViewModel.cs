@@ -67,7 +67,7 @@ namespace FMScrambler.Model
         // New Stat Totals mode backing fields
         private bool _checkboxRandomStatsByTotals;
         private int _randomStatVariance = FMLib.Utility.Static.RandomStatVariance;
-        private int _maximumStatVariance = FMLib.Utility.Static.MaximumStatVariance;
+        private decimal _maximumStatVariance = FMLib.Utility.Static.MaximumStatVariance;
 
         public string LabelPath
         {
@@ -259,13 +259,13 @@ namespace FMScrambler.Model
             }
         }
 
-        public int MaximumStatVariance
+        public decimal MaximumStatVariance
         {
             get => _maximumStatVariance;
             set
             {
-                if (value < 1) value = 1;
-                if (value > 10) value = 10;
+                if (value < 1.0m) value = 1.0m;
+                if (value > 10.0m) value = 10.0m;
                 _maximumStatVariance = value;
                 Static.MaximumStatVariance = value;
                 PropertyChanged(this, new PropertyChangedEventArgs("MaximumStatVariance"));

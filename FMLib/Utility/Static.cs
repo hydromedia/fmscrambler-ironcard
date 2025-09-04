@@ -91,12 +91,12 @@ namespace FMLib.Utility
             get { return _randomStatVariance; }
             set { _randomStatVariance = value < 0 ? 0 : value; }
         }
-        // Maximum per-stat multiplier cap. Example: 2 => cap each stat at 2x its original value.
-        private static int _maximumStatVariance = 2;
-        public static int MaximumStatVariance
+        // Maximum per-stat multiplier cap. Example: 2.0 => cap each stat at 2x its original value.
+        private static decimal _maximumStatVariance = 2.0m;
+        public static decimal MaximumStatVariance
         {
             get { return _maximumStatVariance; }
-            set { _maximumStatVariance = value < 1 ? 1 : value; }
+            set { _maximumStatVariance = value < 1.0m ? 1.0m : value; }
         }
 
         // French Vanilla modes for drops and decks

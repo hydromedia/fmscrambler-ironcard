@@ -103,7 +103,7 @@ The main randomization configuration interface with extensive options:
 - **ATK/DEF Complete Randomization**: Enables attack/defense value randomization with configurable ranges
 - **Stats by Totals**: Alternative stat system that preserves total ATK+DEF while redistributing values
   - **Variance (%)**: Percentage variation applied to total stats (±variance)
-  - **Max Multiplier**: Maximum multiplier cap for individual stats (prevents extreme values)
+  - **Max Multiplier**: Maximum multiplier cap for individual stats (prevents extreme values). Now supports decimals (e.g., 1.5) for finer control.
 
 **Equipment and Costs**
 - **Randomize Equips**: Modifies card equipment relationships randomly
@@ -434,7 +434,7 @@ Central configuration class that coordinates all randomization settings and shar
 - `bool RandomAtkdef`: Enable simple ATK/DEF randomization
 - `bool RandomStatsByTotals`: Enable stats-by-totals mode
 - `int RandomStatVariance`: Percentage variance for total stats (default 20)
-- `int MaximumStatVariance`: Maximum individual stat multiplier (default 2)
+- `decimal MaximumStatVariance`: Maximum individual stat multiplier (default 2.0). Supports fractional values (e.g., 1.5).
 
 **Collection Systems**
 - `bool RandomCardDrops`: Enable drop table randomization
@@ -476,6 +476,21 @@ type are with the threshold for fusions). As a backup, the randomization works r
 
 The threshold logic uses attack unless the defense at least 50% more than the attack, in which case it uses the defense 
 as the stat to do the logic.
+
+#### Equip and Magic Card Exclusion
+
+As of the latest update, all French Vanilla randomization services now exclude Equip and Magic type cards from randomization. 
+This ensures that equipment cards and magic/spell cards maintain their original functionality and balance. When the French 
+Vanilla logic encounters a card with TypeName "Equip" or "Magic", it immediately returns the original card without applying 
+any randomization logic. This behavior applies to:
+
+- **Fusion Randomization**: Equip and Magic cards as fusion results are not randomized
+- **Card Drop Randomization**: Equip and Magic cards in drop tables maintain their original positions  
+- **Duelist Deck Randomization**: Equip and Magic cards in duelist decks are not replaced
+- **Card Stats Randomization**: Equip and Magic cards retain their original attack, defense, and other stats
+
+This exclusion helps preserve game balance by keeping utility cards (Equips) and spell effects (Magic) consistent with 
+vanilla gameplay expectations while still allowing randomization of monster cards and other card types.
 
 #### Core Algorithm: `ChooseReplacementForFusion()`
 
@@ -762,3 +777,31 @@ dist\Release\
 - Single executable with supporting DLLs
 - Portable deployment (no installation required)
 - Data files must accompany executable for proper operation
+
+
+### Internal Refactor (2025-09-03)
+- FrenchVanillaUtils.ChooseReplacementForFusion: consolidated duplicated Attack vs Defense branches into unified helpers, avoiding delegates/lambdas.
+  - Helpers added: TryGetSortedByType, LowerBound, UpperBound, PickRandomFromRangeByStat, GetCardStat, GetCandidatesAnyType, GetCandidatesForTypesFromAllCards, AddCandidatesFromSortedRange.
+- Behavior unchanged; public API unchanged. Improves readability and maintainability.
+
+
+## Testing
+
+FMTests is a console-style test harness that discovers [TestClass]/[TestMethod] tests via reflection and executes them. It is built as an executable (OutputType Exe), so you run tests by building the solution and launching the FMTests executable.
+
+Ways to run the tests:
+- Visual Studio / Rider:
+  - Set the FMTests project as the Startup Project and Run (or Ctrl+F5). The console will print [PASS]/[FAIL] lines and a summary.
+- PowerShell (Release build):
+  - msbuild FM_CardScrambler.sln /p:Configuration=Release
+  - .\FMTests\bin\Release\FMTests.exe
+- PowerShell (Debug build):
+  - msbuild FM_CardScrambler.sln /p:Configuration=Debug
+  - .\FMTests\bin\Debug\FMTests.exe
+- Using the provided build script (Release):
+  - powershell -ExecutionPolicy Bypass -File .\build.ps1 -Configuration Release -Platform AnyCPU
+  - .\FMTests\bin\Release\FMTests.exe
+
+Notes:
+- Because FMTests is a self-hosted console runner (not using VS Test Adapters), IDE test explorers or generic runners may not detect these tests. Execute the FMTests.exe directly to run the suite.
+- The test output includes per-test status and an aggregate result line, for example: [RESULT] Total: 27, Passed: 27, Failed: 0.

@@ -92,32 +92,28 @@ namespace FMLib.Randomizer
             string fromName = null;
             string toName = null;
             int mappedIdx = pickIdx;
-            try
+            if (origId >= 1 && origId <= (Static.Cards?.Length ?? 0))
             {
-                if (origId >= 1 && origId <= (Static.Cards?.Length ?? 0))
+                var orig = Static.Cards[origId - 1];
+                fromName = orig?.Name ?? "Unknown";
+                if (orig != null)
                 {
-                    var orig = Static.Cards[origId - 1];
-                    fromName = orig?.Name ?? "Unknown";
-                    if (orig != null)
+                    // Pass both attack and defense sorted caches to consider the defense threshold
+                    var chosen = FrenchVanillaUtils.ChooseReplacementForFusion(
+                        orig, 
+                        origId, 
+                        _rng, 
+                        _cardsByTypeSortedByAttack, 
+                        _cardsByTypeSortedByDefense, 
+                        out caseLabel);
+                    
+                    if (chosen != null)
                     {
-                        // Pass both attack and defense sorted caches to consider the defense threshold
-                        var chosen = FrenchVanillaUtils.ChooseReplacementForFusion(
-                            orig, 
-                            origId, 
-                            _rng, 
-                            _cardsByTypeSortedByAttack, 
-                            _cardsByTypeSortedByDefense, 
-                            out caseLabel);
-                        
-                        if (chosen != null)
-                        {
-                            mappedIdx = chosen.Id - 1;
-                            toName = chosen.Name ?? "Unknown";
-                        }
+                        mappedIdx = chosen.Id - 1;
+                        toName = chosen.Name ?? "Unknown";
                     }
                 }
             }
-            catch { }
             log = $"idx={pickIdx} id={origId}:{fromName ?? "?"} -> {caseLabel} -> idx={mappedIdx} id={mappedIdx + 1}:{toName ?? fromName ?? "?"}";
             return mappedIdx;
         }

@@ -93,8 +93,8 @@ namespace FMTests
                 Assert.IsTrue(card.Attack >= 0, "Attack should be non-negative");
                 Assert.IsTrue(card.Defense >= 0, "Defense should be non-negative");
                 // Caps
-                Assert.IsTrue(card.Attack <= orig.Attack * Static.MaximumStatVariance, "Attack exceeded cap");
-                Assert.IsTrue(card.Defense <= orig.Defense * Static.MaximumStatVariance, "Defense exceeded cap");
+                Assert.IsTrue((decimal)card.Attack <= orig.Attack * Static.MaximumStatVariance, "Attack exceeded cap");
+                Assert.IsTrue((decimal)card.Defense <= orig.Defense * Static.MaximumStatVariance, "Defense exceeded cap");
             }
         }
     }

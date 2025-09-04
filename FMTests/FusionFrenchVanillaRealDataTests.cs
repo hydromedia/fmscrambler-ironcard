@@ -70,14 +70,15 @@ namespace FMTests
         // Compute candidate sets for validation based on the service policy, using current Static state.
         private static void ComputePolicySets(Card origResult, int excludeId, out List<int> sameTypeInRange, out List<Card> sameTypeAll, int pct)
         {
-            int atk = origResult.Attack;
-            int delta = atk <= 0 ? 0 : (int)Math.Ceiling(atk * (pct / 100.0));
-            int minAtk = Math.Max(0, atk - delta);
-            int maxAtk = atk + delta;
+            bool useDefense = FrenchVanillaUtils.ShouldUseDefenseStat(origResult.Attack, origResult.Defense);
+            int stat = useDefense ? origResult.Defense : origResult.Attack;
+            int delta = stat <= 0 ? 0 : (int)Math.Ceiling(stat * (pct / 100.0));
+            int minVal = Math.Max(0, stat - delta);
+            int maxVal = stat + delta;
             int t = origResult.Type;
 
             sameTypeInRange = Static.Cards
-                .Where(c => c != null && c.Id != excludeId && c.Type == t && c.Attack >= minAtk && c.Attack <= maxAtk)
+                .Where(c => c != null && c.Id != excludeId && c.Type == t && (useDefense ? (c.Defense >= minVal && c.Defense <= maxVal) : (c.Attack >= minVal && c.Attack <= maxVal)))
                 .Select(c => c.Id).ToList();
 
             sameTypeAll = Static.Cards.Where(c => c != null && c.Id != excludeId && c.Type == t).ToList();

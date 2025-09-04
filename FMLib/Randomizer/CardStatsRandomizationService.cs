@@ -23,6 +23,12 @@ namespace FMLib.Randomizer
                 var card = Static.Cards[i];
                 if (card == null) continue;
 
+                // Short-circuit: Skip randomization for Equip and Magic cards
+                if (card.TypeName == "Equip" || card.TypeName == "Magic")
+                {
+                    continue;
+                }
+
                 if (Static.RandomStatsByTotals)
                 {
                     int origAtk = card.Attack;
@@ -44,9 +50,9 @@ namespace FMLib.Randomizer
                     long newAtkL = origAtk + deltaAtk;
                     long newDefL = origDef + deltaDef;
 
-                    // caps
-                    long atkCap = (long)origAtk * Static.MaximumStatVariance;
-                    long defCap = (long)origDef * Static.MaximumStatVariance;
+                    // caps using decimal multiplier
+                    long atkCap = (long)Math.Floor(origAtk * Static.MaximumStatVariance);
+                    long defCap = (long)Math.Floor(origDef * Static.MaximumStatVariance);
                     if (newAtkL > atkCap) newAtkL = atkCap;
                     if (newDefL > defCap) newDefL = defCap;
                     if (newAtkL < 0) newAtkL = 0;

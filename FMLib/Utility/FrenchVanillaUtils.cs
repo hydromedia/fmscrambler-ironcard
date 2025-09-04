@@ -49,6 +49,84 @@ namespace FMLib.Utility
             return new StatWindow(minVal, maxVal, useDefense);
         }
         
+        // Helper methods to unify Attack/Defense logic without delegates/lambdas
+        private static List<Card> TryGetSortedByType(Dictionary<int, List<Card>> byAttack, Dictionary<int, List<Card>> byDefense, int type, bool useDefense)
+        {
+            List<Card> list = null;
+            if (useDefense)
+            {
+                if (byDefense != null) byDefense.TryGetValue(type, out list);
+            }
+            else
+            {
+                if (byAttack != null) byAttack.TryGetValue(type, out list);
+            }
+            return list;
+        }
+        
+        private static int LowerBound(List<Card> list, int min, bool useDefense)
+        {
+            return useDefense ? FMRandomizationUtils.LowerBoundByDefense(list, min) : FMRandomizationUtils.LowerBoundByAttack(list, min);
+        }
+        
+        private static int UpperBound(List<Card> list, int max, bool useDefense)
+        {
+            return useDefense ? FMRandomizationUtils.UpperBoundByDefense(list, max) : FMRandomizationUtils.UpperBoundByAttack(list, max);
+        }
+        
+        private static Card PickRandomFromRangeByStat(List<Card> list, int start, int end, int excludeId, Random rng, bool useDefense)
+        {
+            return useDefense ? FMRandomizationUtils.PickRandomFromRangeByDefense(list, start, end, excludeId, rng) : FMRandomizationUtils.PickRandomFromRange(list, start, end, excludeId, rng);
+        }
+        
+        private static int GetCardStat(Card c, bool useDefense)
+        {
+            return useDefense ? c.Defense : c.Attack;
+        }
+        
+        private static List<Card> GetCandidatesAnyType(int excludeId, StatWindow window, bool useDefense)
+        {
+            var result = new List<Card>();
+            foreach (var c in Static.Cards)
+            {
+                if (c == null || c.Id == excludeId) continue;
+                int stat = GetCardStat(c, useDefense);
+                if (stat >= window.Min && stat <= window.Max)
+                {
+                    result.Add(c);
+                }
+            }
+            return result;
+        }
+        
+        private static List<Card> GetCandidatesForTypesFromAllCards(HashSet<int> typeSet, int excludeId, StatWindow window, bool useDefense)
+        {
+            var list = new List<Card>();
+            foreach (var c in Static.Cards)
+            {
+                if (c == null || c.Id == excludeId) continue;
+                if (!typeSet.Contains(c.Type)) continue;
+                int stat = GetCardStat(c, useDefense);
+                if (stat >= window.Min && stat <= window.Max)
+                {
+                    list.Add(c);
+                }
+            }
+            return list;
+        }
+        
+        private static void AddCandidatesFromSortedRange(List<Card> acc, List<Card> list, int excludeId, int start, int end)
+        {
+            if (end > start)
+            {
+                for (int i = start; i < end; i++)
+                {
+                    var c = list[i];
+                    if (c != null && c.Id != excludeId) acc.Add(c);
+                }
+            }
+        }
+        
         /// <summary>
         /// Overload that accepts both attack and defense sorted caches
         /// </summary>
@@ -72,6 +150,13 @@ namespace FMLib.Utility
             caseLabel = null;
             if (originalResult == null) return null;
             
+            // Short-circuit: Skip randomization for Equip and Magic cards
+            if (originalResult.TypeName == "Equip" || originalResult.TypeName == "Magic")
+            {
+                caseLabel = "SkippedEquipMagic";
+                return originalResult;
+            }
+            
             // Determine whether to use defense based on 50% threshold rule
             bool useDefense = ShouldUseDefenseStat(originalResult.Attack, originalResult.Defense);
             int targetType = originalResult.Type;
@@ -87,35 +172,15 @@ namespace FMLib.Utility
             string statUsed = useDefense ? "Defense" : "Attack";
 
             // Case 1: same-type in-range via pre-sorted cache if provided
-            List<Card> sameSorted = null;
-            if (useDefense && cardsByTypeSortedByDefense != null)
+            List<Card> sameSorted = TryGetSortedByType(cardsByTypeSortedByAttack, cardsByTypeSortedByDefense, targetType, useDefense);
+            if (sameSorted != null)
             {
-                // Use defense-sorted cache if using defense and it's available
-                cardsByTypeSortedByDefense.TryGetValue(targetType, out sameSorted);
-                if (sameSorted != null)
+                int start = LowerBound(sameSorted, window.Min, useDefense);
+                int end = UpperBound(sameSorted, window.Max, useDefense);
+                var chosen1 = PickRandomFromRangeByStat(sameSorted, start, end, excludeId, rng, useDefense);
+                if (chosen1 != null)
                 {
-                    int start = FMRandomizationUtils.LowerBoundByDefense(sameSorted, window.Min);
-                    int end = FMRandomizationUtils.UpperBoundByDefense(sameSorted, window.Max);
-                    var chosen1 = FMRandomizationUtils.PickRandomFromRangeByDefense(sameSorted, start, end, excludeId, rng);
-                    if (chosen1 != null)
-                    {
-                        caseLabel = $"Case1-SameTypeInRange-{statUsed}"; return chosen1;
-                    }
-                }
-            }
-            else if (!useDefense && cardsByTypeSortedByAttack != null)
-            {
-                // Use attack-sorted cache if using attack and it's available
-                cardsByTypeSortedByAttack.TryGetValue(targetType, out sameSorted);
-                if (sameSorted != null)
-                {
-                    int start = FMRandomizationUtils.LowerBoundByAttack(sameSorted, window.Min);
-                    int end = FMRandomizationUtils.UpperBoundByAttack(sameSorted, window.Max);
-                    var chosen1 = FMRandomizationUtils.PickRandomFromRange(sameSorted, start, end, excludeId, rng);
-                    if (chosen1 != null)
-                    {
-                        caseLabel = $"Case1-SameTypeInRange-{statUsed}"; return chosen1;
-                    }
+                    caseLabel = $"Case1-SameTypeInRange-{statUsed}"; return chosen1;
                 }
             }
 
@@ -125,67 +190,30 @@ namespace FMLib.Utility
                 var typeSet = new HashSet<int>();
                 if (materialType1.HasValue) typeSet.Add(materialType1.Value);
                 if (materialType2.HasValue) typeSet.Add(materialType2.Value);
+
                 List<Card> matCandidates = null;
-                
-                if (useDefense && cardsByTypeSortedByDefense != null && typeSet.Count > 0)
+                if (typeSet.Count > 0)
                 {
-                    // Use defense for material type search
+                    // Try caches first (attack/defense chosen by useDefense)
                     matCandidates = new List<Card>();
                     foreach (var t in typeSet)
                     {
-                        if (cardsByTypeSortedByDefense.TryGetValue(t, out var list) && list != null && list.Count > 0)
+                        var list = TryGetSortedByType(cardsByTypeSortedByAttack, cardsByTypeSortedByDefense, t, useDefense);
+                        if (list != null && list.Count > 0)
                         {
-                            int s = FMRandomizationUtils.LowerBoundByDefense(list, window.Min);
-                            int e = FMRandomizationUtils.UpperBoundByDefense(list, window.Max);
-                            if (e > s)
-                            {
-                                for (int i = s; i < e; i++)
-                                {
-                                    var c = list[i];
-                                    if (c != null && c.Id != excludeId) matCandidates.Add(c);
-                                }
-                            }
+                            int s = LowerBound(list, window.Min, useDefense);
+                            int e = UpperBound(list, window.Max, useDefense);
+                            AddCandidatesFromSortedRange(matCandidates, list, excludeId, s, e);
                         }
                     }
-                }
-                else if (!useDefense && cardsByTypeSortedByAttack != null && typeSet.Count > 0)
-                {
-                    // Use attack for material type search
-                    matCandidates = new List<Card>();
-                    foreach (var t in typeSet)
+
+                    // Fallback to all-cards if no candidates from caches
+                    if (matCandidates.Count == 0)
                     {
-                        if (cardsByTypeSortedByAttack.TryGetValue(t, out var list) && list != null && list.Count > 0)
-                        {
-                            int s = FMRandomizationUtils.LowerBoundByAttack(list, window.Min);
-                            int e = FMRandomizationUtils.UpperBoundByAttack(list, window.Max);
-                            if (e > s)
-                            {
-                                for (int i = s; i < e; i++)
-                                {
-                                    var c = list[i];
-                                    if (c != null && c.Id != excludeId) matCandidates.Add(c);
-                                }
-                            }
-                        }
+                        matCandidates = GetCandidatesForTypesFromAllCards(typeSet, excludeId, window, useDefense);
                     }
                 }
-                else
-                {
-                    // Fallback if no cache provided: scan all cards
-                    if (useDefense)
-                    {
-                        matCandidates = Static.Cards.Where(c => c != null && c.Id != excludeId && 
-                            c.Defense >= window.Min && c.Defense <= window.Max && 
-                            typeSet.Contains(c.Type)).ToList();
-                    }
-                    else
-                    {
-                        matCandidates = Static.Cards.Where(c => c != null && c.Id != excludeId && 
-                            c.Attack >= window.Min && c.Attack <= window.Max && 
-                            typeSet.Contains(c.Type)).ToList();
-                    }
-                }
-                
+
                 if (matCandidates != null && matCandidates.Count > 0)
                 {
                     caseLabel = $"Case2_5-MaterialTypesInRange-{statUsed}";
@@ -193,19 +221,8 @@ namespace FMLib.Utility
                 }
             }
 
-            // Case 3: any-type within window
-            List<Card> candidates;
-            if (useDefense)
-            {
-                candidates = Static.Cards.Where(c => c != null && c.Id != excludeId && 
-                    c.Defense >= window.Min && c.Defense <= window.Max).ToList();
-            }
-            else
-            {
-                candidates = Static.Cards.Where(c => c != null && c.Id != excludeId && 
-                    c.Attack >= window.Min && c.Attack <= window.Max).ToList();
-            }
-            
+            // Case 3: any-type within window (unified)
+            var candidates = GetCandidatesAnyType(excludeId, window, useDefense);
             if (candidates.Count > 0)
             {
                 caseLabel = $"Case3-AnyTypeInRange-{statUsed}";
