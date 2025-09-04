@@ -64,7 +64,7 @@ namespace FMTests
         }
 
         [TestMethod]
-        public void ClosestSameType_WhenNoSameTypeInRange()
+        public void RandomFromAll_WhenNoCandidatesInRange_IncludingSameType()
         {
             ResetStatic();
             SetupHostWithFusion(1, 2, 100, out var host, out var fusion);
@@ -81,8 +81,10 @@ namespace FMTests
             var scrambler = new DataScrambler(123);
             scrambler.RandomizeFusions();
 
-            // Closest to 2000 is 1500 (diff 500) vs 2600 (diff 600)
-            Assert.AreEqual(201, fusion.Result, "Expected closest-by-attack same-attribute fallback when none are in range.");
+            // With new policy, no in-range candidates at all -> pick random from all (excluding original)
+            Assert.IsTrue(fusion.Result == 1 || fusion.Result == 201 || fusion.Result == 202,
+                "Expected random pick from available non-original cards when no in-range candidates exist.");
+            Assert.AreNotEqual(100, fusion.Result, "Should not keep original result when alternatives exist.");
         }
 
         [TestMethod]

@@ -459,8 +459,8 @@ namespace FMLib.Randomizer
         public void WriteChangesToFile()
         {
 
-            // Writing Random Fusions
-            if (Static.RandomFusions)
+            // Writing Random Fusions (including French Vanilla mode)
+            if (Static.RandomFusions || Static.RandomFusionsFrenchVanilla)
             {
                 using (FileStream fileStream = new FileStream(Static.WaPath, FileMode.Open))
                 {
@@ -542,7 +542,7 @@ namespace FMLib.Randomizer
             }
 
             // Randomize ATK/DEF, Guardian Stars, Types, Attributes
-            if (Static.RandomAtkdef || Static.RandomGuardianStars || Static.RandomTypes || Static.RandomAttributes)
+            if (Static.RandomStatsByTotals || Static.RandomAtkdef || Static.RandomGuardianStars || Static.RandomTypes || Static.RandomAttributes)
             {
                 using (FileStream fileStreamSl = new FileStream(Static.SlusPath, FileMode.Open))
                 {
@@ -563,7 +563,7 @@ namespace FMLib.Randomizer
             }
 
             // Randomize Decks and Card Drops
-            if (Static.RandomDecks || Static.RandomCardDrops)
+            if (Static.RandomDecks || Static.RandomCardDrops || Static.RandomDecksFrenchVanilla || Static.RandomDropsFrenchVanilla)
             {
                 using (FileStream duelistStream = new FileStream(Static.WaPath, FileMode.Open))
                 {
@@ -572,7 +572,7 @@ namespace FMLib.Randomizer
                         int num = 0xE9B000 + 0x1800 * i;
 
                         // Randomize Decks
-                        if (Static.RandomDecks)
+                        if (Static.RandomDecks || Static.RandomDecksFrenchVanilla)
                         {
                             duelistStream.Position = num;
                             using (MemoryStream memoryStream = new MemoryStream(1444))
@@ -589,7 +589,7 @@ namespace FMLib.Randomizer
                         }
 
                         // Randomize Card Drops
-                        if (Static.RandomCardDrops)
+                        if (Static.RandomCardDrops || Static.RandomDropsFrenchVanilla)
                         {
                             duelistStream.Position = num + 0x5B4;
                             using (MemoryStream memoryStream2 = new MemoryStream(1444))
@@ -678,7 +678,7 @@ namespace FMLib.Randomizer
 
             StreamWriter logStream = new StreamWriter($@"{output_dir}\\fusions_spoiler_#{_seed}.log");
 
-            logStream.WriteLine("== YU-GI-OH! Forbidden Memories Fusion Scrambler Spoiler File ==");
+            logStream.WriteLine("== YU-GI-OH! Forbidden Memories Fusion Randomizer Spoiler File ==");
             logStream.WriteLine($"== Version {Meta.MajorVersion}.{Meta.MinorVersion}.{Meta.PatchVersion} ==");
             logStream.WriteLine("====================================================================\r\n");
 
@@ -710,7 +710,7 @@ namespace FMLib.Randomizer
 
             StreamWriter logStream = new StreamWriter($@"{output_dir}\\starchip_spoiler_#{_seed}.log");
 
-            logStream.WriteLine("== YU-GI-OH! Forbidden Memories Starchip Scrambler Spoiler File ==");
+            logStream.WriteLine("== YU-GI-OH! Forbidden Memories Starchip Ironcard Randomizer Spoiler File ==");
             logStream.WriteLine($"== Version {Meta.MajorVersion}.{Meta.MinorVersion}.{Meta.PatchVersion} ==");
             logStream.WriteLine("====================================================================\r\n");
 
@@ -737,7 +737,7 @@ namespace FMLib.Randomizer
 
             StreamWriter logStream = new StreamWriter($@"{output_dir}\\drops_spoiler_#{_seed}.log");
 
-            logStream.WriteLine("== YU-GI-OH! Forbidden Memories Drops Scrambler Spoiler File ==");
+            logStream.WriteLine("== YU-GI-OH! Forbidden Memories Drops Ironcard Randomizer Spoiler File ==");
             logStream.WriteLine($"== Version {Meta.MajorVersion}.{Meta.MinorVersion}.{Meta.PatchVersion} ==");
             logStream.WriteLine("====================================================================\r\n");
 
@@ -854,7 +854,7 @@ namespace FMLib.Randomizer
             <tbody>";
             string tmpFusions = "";
 
-            logStream.WriteLine(template + $" <h1>YU-GI-OH! Forbidden Memories Fusion Scrambler Spoiler File</h1> <h4>Version {Meta.MajorVersion}.{Meta.MinorVersion}.{Meta.PatchVersion}</h4>");
+            logStream.WriteLine(template + $" <h1>YU-GI-OH! Forbidden Memories Fusion Ironcard Randomizer Spoiler File</h1> <h4>Version {Meta.MajorVersion}.{Meta.MinorVersion}.{Meta.PatchVersion}</h4>");
 
             foreach (Card c in Static.Cards)
             {

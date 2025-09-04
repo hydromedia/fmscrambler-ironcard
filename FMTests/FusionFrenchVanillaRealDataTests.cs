@@ -143,7 +143,7 @@ namespace FMTests
         }
 
         [TestMethod]
-        public void RealData_NoInRangeSameType_ShouldChooseClosestSameType()
+        public void RealData_NoInRangeSameType_ShouldChooseAnyTypeInRange()
         {
             // Arrange
             LoadRealCardsAndAssignNumericTypes();
@@ -157,7 +157,7 @@ namespace FMTests
                 return stInRange.Count == 0 && stAll.Count > 0; // same-type exists, but all out of range
             }, maxCount: 60);
 
-            Assert.IsTrue(sample.Count > 0, "No suitable real fusions found for closest-same-type scenario.");
+            Assert.IsTrue(sample.Count > 0, "No suitable real fusions found for any-type in-range scenario.");
 
             var scrambler = new DataScrambler(2025);
             foreach (var f in sample)
@@ -167,18 +167,19 @@ namespace FMTests
                 var fusion = AttachFusionToHost(f);
 
                 var orig = Static.Cards[f.Result - 1];
-                ComputePolicySets(orig, fusion.Result, out var stInRange, out var stAll, Static.FusionThresholdPercent);
-                int targetAtk = orig.Attack;
-                int minDiff = stAll.Min(c => Math.Abs(c.Attack - targetAtk));
+                int atk = orig.Attack;
+                int delta = (int)Math.Ceiling(atk * (Static.FusionThresholdPercent / 100.0));
+                int minAtk = Math.Max(0, atk - delta);
+                int maxAtk = atk + delta;
+                var anyInRange = new HashSet<int>(
+                    Static.Cards.Where(c => c != null && c.Id != fusion.Result && c.Attack >= minAtk && c.Attack <= maxAtk)
+                                .Select(c => c.Id));
 
                 scrambler.RandomizeFusions();
 
-                var chosen = Static.Cards[fusion.Result - 1];
-                // VALID = same-type card with minimal absolute attack difference
-                Assert.IsNotNull(chosen, "Chosen result card should not be null.");
-                Assert.AreEqual(orig.Type, chosen.Type, "Chosen card must be same type in closest-same-type fallback.");
-                int chosenDiff = Math.Abs(chosen.Attack - targetAtk);
-                Assert.AreEqual(minDiff, chosenDiff, "Chosen same-type card must be the closest by attack to original.");
+                // VALID = any-type within threshold because no same-type in-range exists
+                Assert.IsTrue(anyInRange.Contains(fusion.Result),
+                    $"Expected result from any-type in-range set. ValidSet=[{string.Join(",", anyInRange)}], got={fusion.Result}");
             }
         }
 

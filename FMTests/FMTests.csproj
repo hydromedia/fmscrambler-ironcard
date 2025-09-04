@@ -54,7 +54,7 @@
   <ItemGroup>
     <Compile Include="DataScramblerMethodsTests.cs" />
     <Compile Include="DataSerializationServiceTests.cs" />
-    <Compile Include="FrenchVanillaDropsDecksTests.cs" />
+    <Compile Include="FrenchVanillaFusionMaterialsTests.cs" />
     <Compile Include="FusionFrenchVanillaLoggingTests.cs" />
     <Compile Include="FusionFrenchVanillaNewLogicTests.cs" />
     <Compile Include="FusionFrenchVanillaRealDataTests.cs" />

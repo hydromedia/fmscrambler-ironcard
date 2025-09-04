@@ -241,8 +241,9 @@ namespace FMScrambler
     
         private void MetroWindow_Initialized(object sender, EventArgs e)
         {
-            Title = $"YGO! FM Fusion Scrambler Tool - {Meta.MajorVersion}.{Meta.MinorVersion}.{Meta.PatchVersion} {Meta.VersionInfo}";
-            lbl_isoExample.Content = $"fmscrambler[{txt_seed.Text}].bin";
+            var versionShort = Meta.PatchVersion == 0 ? $"{Meta.MajorVersion}.{Meta.MinorVersion}" : $"{Meta.MajorVersion}.{Meta.MinorVersion}.{Meta.PatchVersion}";
+                        Title = $"YGO! FM Randomizer - {versionShort} {Meta.VersionInfo}";
+            lbl_isoExample.Content = $"ironcard_randomizer[{txt_seed.Text}].bin";
 
             InitCharTable();
         }

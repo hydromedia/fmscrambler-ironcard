@@ -8,15 +8,15 @@
         xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
         x:Class="FMScrambler.MainWindow"
                       mc:Ignorable="d"
-        Title="YGO! FM Fusion Scrambler Tool" Height="409.667" Width="790" ResizeMode="NoResize" GlowBrush="Black" OverlayBrush="Black" Icon="simonico.png" Controls:ControlsHelper.ContentCharacterCasing="Upper" Initialized="MetroWindow_Initialized">
+        Title="YGO! FM Ironcard Randomizer" Height="800" Width="1100" ResizeMode="CanResize" GlowBrush="Black" OverlayBrush="Black" Icon="simonico.png" Controls:ControlsHelper.ContentCharacterCasing="Upper" Initialized="MetroWindow_Initialized">
     <Controls:MetroWindow.DataContext>
         <local:MainViewModel/>
     </Controls:MetroWindow.DataContext>
     <Controls:MetroWindow.BorderBrush>
         <SolidColorBrush Color="{DynamicResource {x:Static SystemColors.HotTrackColorKey}}"/>
     </Controls:MetroWindow.BorderBrush>
-    <Grid UseLayoutRounding="False" Height="500" VerticalAlignment="Top">
-        <TabControl x:Name="tabControl" HorizontalAlignment="Left" Height="450" Margin="10,10,0,0" VerticalAlignment="Top" Width="764" Background="#FF3CACDC" BorderBrush="#FF3CACDC" Foreground="{x:Null}">
+    <Grid UseLayoutRounding="False" Height="900" VerticalAlignment="Top">
+        <TabControl x:Name="tabControl" HorizontalAlignment="Left" Height="760" Margin="10,10,0,0" VerticalAlignment="Top" Width="1064" Background="#FFFF9800" BorderBrush="#FFFF9800" Foreground="{x:Null}">
             <TabItem Header="Action" BorderBrush="Black" Margin="3,-4,-32,4" Foreground="Black">
                 <TabItem.Background>
                     <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
@@ -40,9 +40,9 @@
                             <Button x:Name="btn_genseed" Content="Generate Random" Height="26" VerticalAlignment="Top" Margin="2,46,8,0" Controls:ButtonHelper.CornerRadius="8" FontSize="11" FontWeight="Bold" Padding="0" Click="button_Click" ToolTip="Generate a random Seed."/>
                         </Grid>
                     </GroupBox>
-                    <GroupBox x:Name="grp_action" Header="Action" HorizontalAlignment="Left" Height="115" Margin="358,129,0,0" VerticalAlignment="Top" Width="390" Background="#CC119EDA" Controls:ControlsHelper.HeaderFontSize="13" Controls:ControlsHelper.HeaderFontWeight="Medium">
+                    <GroupBox x:Name="grp_action" Header="Action" HorizontalAlignment="Left" Height="115" Margin="358,129,0,0" VerticalAlignment="Top" Width="390" Background="#CCFF9800" Controls:ControlsHelper.HeaderFontSize="13" Controls:ControlsHelper.HeaderFontWeight="Medium">
                         <Grid Margin="0,0,-2,-2">
-                            <Button x:Name="btn_perform" Content="Randomize!" HorizontalAlignment="Left" Margin="10,8,0,0" VerticalAlignment="Top" Width="362" Height="63" FontWeight="Bold" Controls:ButtonHelper.CornerRadius="8" Padding="0" FontSize="12" Click="btn_perform_Click" IsEnabled="False" ToolTip="Start the scrambling process."/>
+                            <Button x:Name="btn_perform" Content="Randomize!" HorizontalAlignment="Left" Margin="10,8,0,0" VerticalAlignment="Top" Width="362" Height="63" FontWeight="Bold" Controls:ButtonHelper.CornerRadius="8" Padding="0" FontSize="12" Click="btn_perform_Click" IsEnabled="False" ToolTip="Start the randomization process."/>
                         </Grid>
                     </GroupBox>
                 </Grid>
@@ -55,7 +55,7 @@
                     </LinearGradientBrush>
                 </TabItem.Background>
                 <Grid Background="#FFE5E5E5">
-                    <GroupBox x:Name="grp_more1" Header="Options" HorizontalAlignment="Left" Height="320" Margin="10,10,0,0" VerticalAlignment="Top" Width="409" Background="#CC119EDA" Controls:ControlsHelper.HeaderFontSize="13" Controls:ControlsHelper.HeaderFontWeight="Medium" FontWeight="Bold">
+                    <GroupBox x:Name="grp_more1" Header="Options" HorizontalAlignment="Left" Height="350" Margin="10,10,0,0" VerticalAlignment="Top" Width="409" Background="#CCFF9800" Controls:ControlsHelper.HeaderFontSize="13" Controls:ControlsHelper.HeaderFontWeight="Medium" FontWeight="Bold">
                         <Grid Margin="0,0,-2,5">
                             <CheckBox x:Name="chk_randomattributes" Content="Randomize Attributes" HorizontalAlignment="Left" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomAttributes, Mode=TwoWay}" />
                             <CheckBox x:Name="chk_randomtypes" Content="Randomize Types" HorizontalAlignment="Left" Margin="210,0,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomTypes, Mode=TwoWay}" />
@@ -63,18 +63,26 @@
                             <CheckBox x:Name="chk_glitchgs" Content="Allow Glitch Guardian Stars" HorizontalAlignment="Left" Margin="0,46,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxGlitchGuardianStars, Mode=TwoWay}" />
                             <CheckBox x:Name="chk_randomdrops" Content="Randomize Card Drops" HorizontalAlignment="Left" Margin="210,23,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomCardDrops, Mode=TwoWay}"/>
                             <CheckBox x:Name="chk_randomdecks" Content="Randomize Duelist Decks" HorizontalAlignment="Left" Margin="210,46,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomDecks, Mode=TwoWay}"/>
-                            <CheckBox x:Name="chk_atkdefenabled" Content="Enable ATK/DEF Scramble" HorizontalAlignment="Left" Margin="0,68,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxAttackDefenseRandomizing, Mode=TwoWay}" Width="210" FontFamily="Segoe UI"/>
+                            <CheckBox x:Name="chk_atkdefenabled" Content="ATK/DEF Complete Randomization" HorizontalAlignment="Left" Margin="0,68,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxAttackDefenseRandomizing, Mode=TwoWay}" Width="210" FontFamily="Segoe UI"/>
                             <CheckBox x:Name="ch_glitch" Content="&quot;000&quot; Glitch Fusions" Margin="0,91,0,0" IsChecked="{Binding CheckboxGlitchCards, Mode=TwoWay}" FontFamily="Segoe UI" VerticalAlignment="Top" ToolTip="Allow glitchy fusions with an ID over 722." RenderTransformOrigin="0.244,-2.056" HorizontalAlignment="Left" Width="195"/>
                             <CheckBox x:Name="chk_randomequips" Content="Randomize Equips" HorizontalAlignment="Left" Margin="210,69,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomEquips, Mode=TwoWay}"/>
                             <CheckBox x:Name="chk_randomfusion" Content="Randomize Fusions" HorizontalAlignment="Left" Margin="210,92,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomFusions, FallbackValue=True, Mode=TwoWay}"/>
                             <CheckBox x:Name="chk_randomfusion_fv" Content="French Vanilla Fusions" HorizontalAlignment="Left" Margin="210,115,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomFusionsFrenchVanilla, Mode=TwoWay}"/>
-                            <CheckBox x:Name="chk_randomstarchips" Content="Randomize Starchip Costs" HorizontalAlignment="Left" Margin="210,138,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomStarchips, Mode=TwoWay}"/>
-                            <!-- New French Vanilla toggles for Drops/Decks placed on the left to preserve layout -->
+                            <CheckBox x:Name="chk_fvFusionMaterials" Content="Use FV Fusion Material Types" HorizontalAlignment="Left" Margin="210,138,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxUseFvFusionMaterialTypes, Mode=TwoWay}" ToolTip="Allow FV to consider fusion materials' types when selecting replacements"/>
+                            <CheckBox x:Name="chk_randomstarchips" Content="Randomize Starchip Costs" HorizontalAlignment="Left" Margin="210,161,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomStarchips, Mode=TwoWay}"/>
                             <CheckBox x:Name="chk_randomdrops_fv" Content="French Vanilla Drops" HorizontalAlignment="Left" Margin="0,115,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomDropsFrenchVanilla, Mode=TwoWay}"/>
                             <CheckBox x:Name="chk_randomdecks_fv" Content="French Vanilla Duelist Decks" HorizontalAlignment="Left" Margin="0,138,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomDecksFrenchVanilla, Mode=TwoWay}"/>
-                            <Label Content="French Vanilla Fusion Threshold (%)" HorizontalAlignment="Left" Margin="0,160,0,0" VerticalAlignment="Top" />
-                            <Controls:NumericUpDown x:Name="txt_fusionThreshold" HorizontalAlignment="Left" Margin="210,160,0,0" VerticalAlignment="Top" Width="120" HasDecimals="False" Maximum="100" Minimum="0" NumericInputMode="Numbers" SnapToMultipleOfInterval="True" Value="{Binding FusionThresholdPercent, Mode=TwoWay}"/>
-                            <GroupBox Header="Drop date" HorizontalAlignment="Left" Height="61" Margin="10,184,0,-10" VerticalAlignment="Top" Width="381" IsEnabled="{Binding CheckboxRandomCardDrops, Mode=OneWay}">
+
+                            <!-- Stats by Totals moved here -->
+                            <CheckBox x:Name="chk_statsByTotals" Content="Stats by Totals" HorizontalAlignment="Left" Margin="0,160,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomStatsByTotals, Mode=TwoWay}"/>
+                            <Label Content="Variance (%)" HorizontalAlignment="Left" Margin="0,183,0,0" VerticalAlignment="Top" />
+                            <Controls:NumericUpDown x:Name="txt_statVariance" HorizontalAlignment="Left" Margin="82,183,0,0" VerticalAlignment="Top" Width="80" HasDecimals="False" Maximum="100" Minimum="0" NumericInputMode="Numbers" SnapToMultipleOfInterval="True" Value="{Binding RandomStatVariance, Mode=TwoWay}"/>
+                            <Label Content="Max Multiplier" HorizontalAlignment="Left" Margin="210,183,0,0" VerticalAlignment="Top" />
+                            <Controls:NumericUpDown x:Name="txt_maxStatVariance" HorizontalAlignment="Left" Margin="305,183,0,0" VerticalAlignment="Top" Width="40" HasDecimals="False" Maximum="10" Minimum="1" NumericInputMode="Numbers" SnapToMultipleOfInterval="True" Value="{Binding MaximumStatVariance, Mode=TwoWay}"/>
+
+                            <Label Content="French Vanilla Fusion Threshold (%)" HorizontalAlignment="Left" Margin="0,215,0,0" VerticalAlignment="Top" />
+                            <Controls:NumericUpDown x:Name="txt_fusionThreshold" HorizontalAlignment="Left" Margin="210,215,0,0" VerticalAlignment="Top" Width="120" HasDecimals="False" Maximum="100" Minimum="0" NumericInputMode="Numbers" SnapToMultipleOfInterval="True" Value="{Binding FusionThresholdPercent, Mode=TwoWay}"/>
+                            <GroupBox Header="Drop rate" HorizontalAlignment="Left" Height="61" Margin="10,245,0,-10" VerticalAlignment="Top" Width="381" IsEnabled="{Binding CheckboxRandomCardDrops, Mode=OneWay}">
                                 <Grid HorizontalAlignment="Left" Height="56" Margin="0,-27,0,-3" VerticalAlignment="Top" Width="381">
                                     <Controls:NumericUpDown x:Name="txt_maxDropRate" HorizontalAlignment="Left" Margin="251,30,0,0" VerticalAlignment="Top" Width="120" HasDecimals="False" Maximum="2048" Minimum="1" NumericInputMode="Numbers" SnapToMultipleOfInterval="True" Value="{Binding TextboxMaxDropRate, Mode=TwoWay}"/>
                                     <Controls:NumericUpDown x:Name="txt_minDropRate" HorizontalAlignment="Left" VerticalAlignment="Top" Width="120" HasDecimals="False" Maximum="2048" Minimum="1" NumericInputMode="Numbers" SnapToMultipleOfInterval="True" Value="{Binding TextboxMinDropRate, Mode=TwoWay}" Margin="53,30,0,0"/>
@@ -102,15 +110,9 @@
                             <Controls:NumericUpDown x:Name="txt_minDef" HorizontalAlignment="Left" Margin="10,99,0,0" VerticalAlignment="Top" Width="120" HasDecimals="False" Maximum="5500" Minimum="0" NumericInputMode="Numbers" SnapToMultipleOfInterval="True" Value="{Binding TextboxMinDefense, Mode=TwoWay}"/>
                             <Controls:NumericUpDown x:Name="txt_maxDef" HorizontalAlignment="Left" Margin="184,99,0,0" VerticalAlignment="Top" Width="120" HasDecimals="False" Maximum="5500" Minimum="0" NumericInputMode="Numbers" SnapToMultipleOfInterval="True" Value="{Binding TextboxMaxDefense, Mode=TwoWay}" Grid.ColumnSpan="3"/>
 
-                            <!-- New Stat Totals Mode Controls -->
-                            <CheckBox x:Name="chk_statsByTotals" Content="Stats by Totals (new)" HorizontalAlignment="Left" Margin="10,130,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomStatsByTotals, Mode=TwoWay}"/>
-                            <Label Content="Variance (%)" HorizontalAlignment="Left" Margin="10,154,0,0" VerticalAlignment="Top"/>
-                            <Controls:NumericUpDown x:Name="txt_statVariance" HorizontalAlignment="Left" Margin="98,154,0,0" VerticalAlignment="Top" Width="60" HasDecimals="False" Maximum="100" Minimum="0" NumericInputMode="Numbers" SnapToMultipleOfInterval="True" Value="{Binding RandomStatVariance, Mode=TwoWay}"/>
-                            <Label Content="Max Multiplier" HorizontalAlignment="Left" Margin="170,154,0,0" VerticalAlignment="Top"/>
-                            <Controls:NumericUpDown x:Name="txt_maxStatVariance" HorizontalAlignment="Left" Margin="265,154,0,0" VerticalAlignment="Top" Width="40" HasDecimals="False" Maximum="10" Minimum="1" NumericInputMode="Numbers" SnapToMultipleOfInterval="True" Value="{Binding MaximumStatVariance, Mode=TwoWay}"/>
                         </Grid>
                     </GroupBox>
-                    <GroupBox x:Name="grp_strchipcost" Header="STARCHIP COSTS" HorizontalAlignment="Left" Height="90" Margin="424,176,0,0" VerticalAlignment="Top" Width="324" FontWeight="Bold" IsEnabled="{Binding CheckboxRandomStarchips, Mode=OneWay}">
+                    <GroupBox x:Name="grp_strchipcost" Header="STARCHIP COSTS" HorizontalAlignment="Left" Height="90" Margin="424,226,0,0" VerticalAlignment="Top" Width="324" FontWeight="Bold" IsEnabled="{Binding CheckboxRandomStarchips, Mode=OneWay}">
                         <Grid x:Name="grid_grstrchipcost" HorizontalAlignment="Left" Height="66" Margin="10,0,0,-1" VerticalAlignment="Top" Width="300">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="41*"/>
@@ -132,7 +134,7 @@
                     </LinearGradientBrush>
                 </TabItem.Background>
                 <Grid Background="#FFE5E5E5">
-                    <GroupBox x:Name="grp_settings" Header="Options" HorizontalAlignment="Left" Height="256" Margin="10,10,0,0" VerticalAlignment="Top" Width="738" Background="#CC119EDA" Controls:ControlsHelper.HeaderFontSize="13" Controls:ControlsHelper.HeaderFontWeight="Medium">
+                    <GroupBox x:Name="grp_settings" Header="Options" HorizontalAlignment="Left" Height="256" Margin="10,10,0,0" VerticalAlignment="Top" Width="738" Background="#CCFF9800" Controls:ControlsHelper.HeaderFontSize="13" Controls:ControlsHelper.HeaderFontWeight="Medium">
                         <Grid Margin="0">
                             <Label x:Name="lbl_isoExampleHeader" Content="Example:" HorizontalAlignment="Left" Margin="11,36,0,0" VerticalAlignment="Top" Width="53" Padding="2"/>
                             <CheckBox x:Name="chk_isoSeed" Content="Seed" HorizontalAlignment="Left" Margin="10,10,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxIsoSeed, Mode=TwoWay}"/>

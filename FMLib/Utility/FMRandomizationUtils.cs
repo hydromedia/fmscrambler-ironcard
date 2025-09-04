@@ -34,51 +34,29 @@ namespace FMLib.Utility
             }
             return lo;
         }
-
-        public static Card FindClosestByAttack(List<Card> sorted, int targetAttack, int excludeId)
+        
+        // Binary search: first index with Defense >= target
+        public static int LowerBoundByDefense(List<Card> sorted, int targetDefense)
         {
-            if (sorted == null || sorted.Count == 0) return null;
-            int pos = LowerBoundByAttack(sorted, targetAttack);
-            int left = pos - 1;
-            int right = pos;
-
-            while (left >= 0 || right < sorted.Count)
+            int lo = 0, hi = sorted.Count; // [lo, hi)
+            while (lo < hi)
             {
-                // Advance left pointer to next non-excluded candidate
-                int l = left;
-                while (l >= 0 && (sorted[l] == null || sorted[l].Id == excludeId)) l--;
-                // Advance right pointer to next non-excluded candidate
-                int r = right;
-                while (r < sorted.Count && (sorted[r] == null || sorted[r].Id == excludeId)) r++;
-
-                bool hasLeft = l >= 0;
-                bool hasRight = r < sorted.Count;
-                if (!hasLeft && !hasRight) break;
-
-                if (hasLeft && hasRight)
-                {
-                    int leftDiff = Math.Abs(sorted[l].Attack - targetAttack);
-                    int rightDiff = Math.Abs(sorted[r].Attack - targetAttack);
-                    // Prefer smaller diff; break ties by favoring left
-                    if (leftDiff <= rightDiff)
-                    {
-                        return sorted[l];
-                    }
-                    else
-                    {
-                        return sorted[r];
-                    }
-                }
-                else if (hasLeft)
-                {
-                    return sorted[l];
-                }
-                else // hasRight
-                {
-                    return sorted[r];
-                }
+                int mid = lo + ((hi - lo) >> 1);
+                if (sorted[mid].Defense < targetDefense) lo = mid + 1; else hi = mid;
             }
-            return null;
+            return lo; // may equal Count
+        }
+
+        // Binary search: first index with Defense > target
+        public static int UpperBoundByDefense(List<Card> sorted, int targetDefense)
+        {
+            int lo = 0, hi = sorted.Count; // [lo, hi)
+            while (lo < hi)
+            {
+                int mid = lo + ((hi - lo) >> 1);
+                if (sorted[mid].Defense <= targetDefense) lo = mid + 1; else hi = mid;
+            }
+            return lo;
         }
 
         public static Card PickRandomFromRange(List<Card> sorted, int startIdx, int endExclusive, int excludeId, Random rng)
@@ -98,6 +76,13 @@ namespace FMLib.Utility
                 if (c != null && c.Id != excludeId) return c;
             }
             return null;
+        }
+        
+        // Defense-based version for picking from range is identical in implementation
+        // but kept separate to maintain semantic clarity in calling code
+        public static Card PickRandomFromRangeByDefense(List<Card> sorted, int startIdx, int endExclusive, int excludeId, Random rng)
+        {
+            return PickRandomFromRange(sorted, startIdx, endExclusive, excludeId, rng);
         }
 
         public static Card PickRandomFromAll(int excludeId, Random rng)

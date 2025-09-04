@@ -52,47 +52,66 @@ namespace FMLib.Randomizer
                     if (newAtkL < 0) newAtkL = 0;
                     if (newDefL < 0) newDefL = 0;
 
-                    card.Attack = (int)newAtkL;
-                    card.Defense = (int)newDefL;
+                    int finalAtk = (int)newAtkL;
+                    int finalDef = (int)newDefL;
+
+                    Logger.Info($"CardStatsByTotals: id={card.Id}:{card.Name ?? "Unknown"} origAtk={origAtk} origDef={origDef} total={total} varPct={varPct} pickedPct={pct} deltaTotal={deltaTotal} split={split} deltaAtk={deltaAtk} deltaDef={deltaDef} atkCap={atkCap} defCap={defCap} finalAtk={finalAtk} finalDef={finalDef}");
+
+                    card.Attack = finalAtk;
+                    card.Defense = finalDef;
                 }
                 else if (Static.RandomAtkdef)
                 {
-                    card.Attack = _rng.Next(minAtk, maxAtk);
-                    card.Defense = _rng.Next(minDef, maxDef);
+                    int newAtk = _rng.Next(minAtk, maxAtk);
+                    int newDef = _rng.Next(minDef, maxDef);
+                    Logger.Info($"CardStatsSimple: id={card.Id}:{card.Name ?? "Unknown"} minAtk={minAtk} maxAtk={maxAtk} minDef={minDef} maxDef={maxDef} chosenAtk={newAtk} chosenDef={newDef}");
+                    card.Attack = newAtk;
+                    card.Defense = newDef;
                 }
 
                 if (Static.GlitchAttributes)
                 {
-                    card.Attribute = _rng.Next(1, 15);
+                    int newAttr = _rng.Next(1, 15);
+                    Logger.Info($"CardAttr: id={card.Id}:{card.Name ?? "Unknown"} -> attr={newAttr}");
+                    card.Attribute = newAttr;
                 }
 
                 if (Static.RandomGuardianStars)
                 {
-                    card.GuardianStar1 = _rng.Next(1, 25);
-                    card.GuardianStar2 = _rng.Next(1, 25);
+                    int gs1 = _rng.Next(1, 25);
+                    int gs2 = _rng.Next(1, 25);
+                    Logger.Info($"CardGS: id={card.Id}:{card.Name ?? "Unknown"} -> GS1={gs1} GS2={gs2}");
+                    card.GuardianStar1 = gs1;
+                    card.GuardianStar2 = gs2;
                 }
 
                 if (Static.RandomTypes)
                 {
-                    card.Type = _rng.Next(1, 25);
+                    int newType = _rng.Next(1, 25);
+                    Logger.Info($"CardType: id={card.Id}:{card.Name ?? "Unknown"} -> type={newType}");
+                    card.Type = newType;
                 }
 
                 if (Static.RandomEquips)
                 {
-                    for (int j = 0; j < _rng.Next(20); j++)
+                    int count = _rng.Next(20);
+                    for (int j = 0; j < count; j++)
                     {
                         int rando = _rng.Next(1, 722);
                         card.Equips.Add(rando);
                     }
+                    Logger.Info($"CardEquips: id={card.Id}:{card.Name ?? "Unknown"} added={count}");
                 }
 
-                if (Static.RandomStarchips)
+                if (Static.RandomStarchips && i == 0)
                 {
                     foreach (Card c in Static.Cards)
                     {
                         if (c == null) continue;
-                        c.Starchip.Cost = _rng.Next(minCost, maxCost);
+                        int cost = _rng.Next(minCost, maxCost);
+                        c.Starchip.Cost = cost;
                     }
+                    Logger.Info($"StarchipCosts: range=[{minCost},{maxCost}] appliedToAllCards");
                 }
             }
         }

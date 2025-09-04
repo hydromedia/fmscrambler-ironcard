@@ -15,6 +15,8 @@ namespace FMLib.Utility
 
         public static bool RandomFusions = false;
         public static bool RandomFusionsFrenchVanilla = false;
+        // When enabled, FV fusion selection may consider the materials' types as a secondary step
+        public static bool UseFvFusionMaterialTypes = false;
 
         /// <summary>
         /// Fusion threshold percentage (0..100). Used as ±percent window for attack similarity.

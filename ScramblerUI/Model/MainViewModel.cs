@@ -24,6 +24,8 @@ namespace FMScrambler.Model
             // Initialize new French Vanilla toggles for Drops/Decks
             Static.RandomDropsFrenchVanilla = _checkboxRandomDropsFrenchVanilla;
             Static.RandomDecksFrenchVanilla = _checkboxRandomDecksFrenchVanilla;
+            // Initialize new FV fusion materials toggle
+            Static.UseFvFusionMaterialTypes = _checkboxUseFvFusionMaterialTypes;
             // Ensure ISO filename preview reflects defaults
             onIsoCheckbox();
         }
@@ -47,6 +49,8 @@ namespace FMScrambler.Model
         private bool _checkboxRandomDropsFrenchVanilla;
         private bool _checkboxRandomDecksFrenchVanilla;
         private int _fusionThresholdPercent = FMLib.Utility.Static.FusionThresholdPercent;
+        // New FV fusion materials toggle backing field
+        private bool _checkboxUseFvFusionMaterialTypes = FMLib.Utility.Static.UseFvFusionMaterialTypes;
         private int _textboxMaxAttack = 3000;
         private int _textboxMinDefense = 1000;
         private int _textboxMaxDefense = 3000;
@@ -58,7 +62,7 @@ namespace FMScrambler.Model
         private bool _checkboxIsoDate;
         private bool _checkboxIsoOptions;
         private bool _checkboxSpoilerFiles = true;
-        private string _labelIsoExample = "fmscrambler[12345678].bin";
+        private string _labelIsoExample = "randomizer[12345678].bin";
 
         // New Stat Totals mode backing fields
         private bool _checkboxRandomStatsByTotals;
@@ -191,6 +195,23 @@ namespace FMScrambler.Model
                 _checkboxAttackDefenseRandomizing = value;
                 Static.RandomAtkdef = value;
                 PropertyChanged(this, new PropertyChangedEventArgs("CheckboxAttackDefenseRandomizing"));
+
+                // Enforce mutual exclusivity with Stats-by-Totals
+                if (!_suppressMutualExclusion && value)
+                {
+                    try
+                    {
+                        _suppressMutualExclusion = true;
+                        if (_checkboxRandomStatsByTotals)
+                        {
+                            _checkboxRandomStatsByTotals = false;
+                            Static.RandomStatsByTotals = false;
+                            PropertyChanged(this, new PropertyChangedEventArgs("CheckboxRandomStatsByTotals"));
+                        }
+                    }
+                    finally { _suppressMutualExclusion = false; }
+                }
+
                 onIsoCheckbox();
             }
         }
@@ -204,6 +225,23 @@ namespace FMScrambler.Model
                 _checkboxRandomStatsByTotals = value;
                 Static.RandomStatsByTotals = value;
                 PropertyChanged(this, new PropertyChangedEventArgs("CheckboxRandomStatsByTotals"));
+
+                // Enforce mutual exclusivity with ATK/DEF Scramble
+                if (!_suppressMutualExclusion && value)
+                {
+                    try
+                    {
+                        _suppressMutualExclusion = true;
+                        if (_checkboxAttackDefenseRandomizing)
+                        {
+                            _checkboxAttackDefenseRandomizing = false;
+                            Static.RandomAtkdef = false;
+                            PropertyChanged(this, new PropertyChangedEventArgs("CheckboxAttackDefenseRandomizing"));
+                        }
+                    }
+                    finally { _suppressMutualExclusion = false; }
+                }
+
                 onIsoCheckbox();
             }
         }
@@ -318,6 +356,18 @@ namespace FMScrambler.Model
             }
         }
 
+        public bool CheckboxUseFvFusionMaterialTypes
+        {
+            get => _checkboxUseFvFusionMaterialTypes;
+            set
+            {
+                _checkboxUseFvFusionMaterialTypes = value;
+                Static.UseFvFusionMaterialTypes = value;
+                PropertyChanged(this, new PropertyChangedEventArgs("CheckboxUseFvFusionMaterialTypes"));
+                onIsoCheckbox();
+            }
+        }
+
         public bool CheckboxRandomStarchips
         {
             get => _checkboxRandomStarchips;
@@ -410,7 +460,15 @@ namespace FMScrambler.Model
             }
         }
 
-        public string VersionMeta => $"{Meta.MajorVersion}.{Meta.MinorVersion}.{Meta.PatchVersion} {Meta.VersionInfo}";
+        public string VersionMeta
+                {
+                    get
+                    {
+                        var majorMinor = $"{Meta.MajorVersion}.{Meta.MinorVersion}";
+                        if (Meta.PatchVersion == 0) return $"{majorMinor} {Meta.VersionInfo}".Trim();
+                        return $"{majorMinor}.{Meta.PatchVersion} {Meta.VersionInfo}".Trim();
+                    }
+                }
 
         public int FusionThresholdPercent
         {
@@ -484,13 +542,14 @@ namespace FMScrambler.Model
         {
             if (!CheckboxIsoSeed && !CheckboxIsoOptions && !CheckboxIsoDate) CheckboxIsoSeed = true; 
 
-            LabelIsoExample = "fmscrambler";
+            LabelIsoExample = "ironcard_randomizer";
 
             if (CheckboxIsoSeed) LabelIsoExample += $"[{_textboxSeed}]";
             if (CheckboxIsoOptions)
             {
                 var options_str = "";
                 if (Static.RandomAtkdef) options_str += "[ATKDEF]";
+                if (Static.RandomStatsByTotals) options_str += "[STAT_TOTALS]";
                 if (Static.RandomAttributes) options_str += "[Attributes]";
                 if (Static.RandomCardDrops) options_str += "[Drops]";
                 if (Static.RandomDecks) options_str += "[Decks]";

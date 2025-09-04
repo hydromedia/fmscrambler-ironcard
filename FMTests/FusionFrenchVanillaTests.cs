@@ -25,6 +25,22 @@ namespace FMTests
                 Equips = new List<int>()
             };
         }
+        
+        private static Card MakeCard(int id, int atk, int def, int type)
+        {
+            return new Card
+            {
+                Id = id,
+                Attack = atk,
+                Defense = def,
+                Attribute = 0,
+                Type = type,
+                GuardianStar1 = 0,
+                GuardianStar2 = 0,
+                Fusions = new List<Fusion>(),
+                Equips = new List<int>()
+            };
+        }
 
         private static void ResetStaticCards()
         {
@@ -80,7 +96,7 @@ namespace FMTests
         }
 
         [TestMethod]
-        public void FrenchVanilla_FallbackToSameAttribute_WhenNoInRange()
+        public void FrenchVanilla_FallbackToInRangeAnyAttribute_WhenNoInRangeSameAttribute()
         {
             ResetStaticCards();
             SetupFusionScenario(out var host, out var fusion);
@@ -89,7 +105,7 @@ namespace FMTests
             Static.Cards[100 - 1] = MakeCard(100, 2000, 1);
             // Remove any within-range same-attr; keep only out-of-range same-attr
             Static.Cards[102 - 1] = MakeCard(102, 4000, 1);
-            // Different attribute within range exists but should not be preferred over same-attr
+            // Different attribute within range should now be preferred by new policy
             Static.Cards[103 - 1] = MakeCard(103, 2050, 2);
 
             Static.RandomFusionsFrenchVanilla = true;
@@ -97,8 +113,8 @@ namespace FMTests
             var scrambler = new DataScrambler(1234);
             scrambler.RandomizeFusions();
 
-            // Expect same-attribute (102) due to preference over within-range different attribute
-            Assert.AreEqual(102, fusion.Result, "Expected same-attribute fallback when no in-range same-attribute exists.");
+            // Expect in-range any-type (103) over out-of-range same-attr
+            Assert.AreEqual(103, fusion.Result, "Expected in-range any-attribute fallback when no in-range same-attribute exists.");
         }
 
         [TestMethod]
@@ -131,6 +147,35 @@ namespace FMTests
             // Because the real-data tests cover strict Case3 membership thoroughly, keep this synthetic test permissive:
             // simply ensure we didn't keep the original when French Vanilla is active.
             Assert.AreNotEqual(100, fusion.Result, "Should not keep the original result when alternatives exist.");
+        }
+        
+        [TestMethod]
+        public void FrenchVanilla_UsesDefenseWhen50PercentGreaterThanAttack()
+        {
+            ResetStaticCards();
+            SetupFusionScenario(out var host, out var fusion);
+            
+            // Original result card with defense 50% greater than attack
+            // Attack = 1000, Defense = 1600 (>= 1500, which is 50% more than attack)
+            Static.Cards[100 - 1] = MakeCard(100, 1000, 1600, 1);
+            
+            // Card with same type and in attack window but not defense window
+            // It's within attack range (1000 ± 25%) but outside defense range (1600 ± 25%)
+            Static.Cards[101 - 1] = MakeCard(101, 1100, 1000, 1);
+            
+            // Card with same type and in defense window but not attack window
+            // It's outside attack range but within defense range (1600 ± 25%)
+            Static.Cards[102 - 1] = MakeCard(102, 500, 1700, 1);
+            
+            Static.RandomFusionsFrenchVanilla = true;
+            Static.FusionThresholdPercent = 25; // Ensure the default 25% threshold
+            
+            var scrambler = new DataScrambler(1234);
+            scrambler.RandomizeFusions();
+            
+            // Assert that the result is 102 (the card within defense range)
+            // This verifies that the algorithm used defense instead of attack for window calculations
+            Assert.AreEqual(102, fusion.Result, "Should use defense for window calculations when defense is at least 50% greater than attack.");
         }
     }
 }

@@ -17,6 +17,7 @@ namespace FMLib.Randomizer
         // Type-based caches for efficient candidate lookups
         private Dictionary<int, List<Card>> _cardsByType;
         private Dictionary<int, List<Card>> _cardsByTypeSortedByAttack;
+        private Dictionary<int, List<Card>> _cardsByTypeSortedByDefense;
         private bool _needsTypeCacheBuild = true;
 
         public FusionsRandomizationService(Random rng)
@@ -28,6 +29,7 @@ namespace FMLib.Randomizer
         {
             _cardsByType = new Dictionary<int, List<Card>>();
             _cardsByTypeSortedByAttack = new Dictionary<int, List<Card>>();
+            _cardsByTypeSortedByDefense = new Dictionary<int, List<Card>>();
             if (Static.Cards == null) return;
 
             foreach (var c in Static.Cards)
@@ -43,8 +45,13 @@ namespace FMLib.Randomizer
             }
             foreach (var kv in _cardsByType)
             {
+                // Build attack-sorted cache
                 _cardsByTypeSortedByAttack[kv.Key] = kv.Value.Where(x => x != null)
                     .OrderBy(x => x.Attack).ThenBy(x => x.Id).ToList();
+                
+                // Build defense-sorted cache
+                _cardsByTypeSortedByDefense[kv.Key] = kv.Value.Where(x => x != null)
+                    .OrderBy(x => x.Defense).ThenBy(x => x.Id).ToList();
             }
         }
 
@@ -88,23 +95,34 @@ namespace FMLib.Randomizer
                     var origResult = Static.Cards[origResultId - 1];
                     if (origResult == null) continue;
 
-                    // Delegate selection to the centralized French Vanilla utility
+                    // Fetch material types if available
+                    var m1Id = t.Cards1;
+                    var m2Id = t.Cards2;
+                    int? m1Type = null;
+                    int? m2Type = null;
+                    if (m1Id >= 1 && m1Id <= Static.Cards.Length && Static.Cards[m1Id - 1] != null) m1Type = Static.Cards[m1Id - 1].Type;
+                    if (m2Id >= 1 && m2Id <= Static.Cards.Length && Static.Cards[m2Id - 1] != null) m2Type = Static.Cards[m2Id - 1].Type;
+
+                    // Delegate selection to the centralized French Vanilla utility (with material types)
+                    // Now passing both attack and defense sorted caches
                     string caseLabel;
-                    var chosen = FrenchVanillaUtils.ChooseReplacementForFusion(origResult, origResultId, _rng, _cardsByTypeSortedByAttack, out caseLabel);
+                    var chosen = FrenchVanillaUtils.ChooseReplacementForFusion(
+                        origResult, 
+                        origResultId, 
+                        _rng, 
+                        _cardsByTypeSortedByAttack, 
+                        _cardsByTypeSortedByDefense,
+                        out caseLabel, 
+                        m1Type, 
+                        m2Type);
 
                     if (chosen != null)
                     {
-                        try
-                        {
-                            var m1Id = t.Cards1;
-                            var m2Id = t.Cards2;
-                            string m1Name = (m1Id >= 1 && m1Id <= Static.Cards.Length && Static.Cards[m1Id - 1] != null) ? Static.Cards[m1Id - 1].Name : "Unknown";
-                            string m2Name = (m2Id >= 1 && m2Id <= Static.Cards.Length && Static.Cards[m2Id - 1] != null) ? Static.Cards[m2Id - 1].Name : "Unknown";
-                            string origName = (origResultId >= 1 && origResultId <= Static.Cards.Length && Static.Cards[origResultId - 1] != null) ? Static.Cards[origResultId - 1].Name : "Unknown";
-                            string chosenName = (chosen.Id >= 1 && chosen.Id <= Static.Cards.Length && Static.Cards[chosen.Id - 1] != null) ? Static.Cards[chosen.Id - 1].Name : "Unknown";
-                            Logger.Info($"FrenchVanilla {caseLabel}: materials=({m1Id}:{m1Name}) + ({m2Id}:{m2Name}), originalResult={origResultId}:{origName}, chosenResult={chosen.Id}:{chosenName}");
-                        }
-                        catch { }
+                        string m1Name = (m1Id >= 1 && m1Id <= Static.Cards.Length && Static.Cards[m1Id - 1] != null) ? Static.Cards[m1Id - 1].Name : "Unknown";
+                        string m2Name = (m2Id >= 1 && m2Id <= Static.Cards.Length && Static.Cards[m2Id - 1] != null) ? Static.Cards[m2Id - 1].Name : "Unknown";
+                        string origName = (origResultId >= 1 && origResultId <= Static.Cards.Length && Static.Cards[origResultId - 1] != null) ? Static.Cards[origResultId - 1].Name : "Unknown";
+                        string chosenName = (chosen.Id >= 1 && chosen.Id <= Static.Cards.Length && Static.Cards[chosen.Id - 1] != null) ? Static.Cards[chosen.Id - 1].Name : "Unknown";
+                        Logger.Info($"FrenchVanilla {caseLabel}: materials=({m1Id}:{m1Name}) + ({m2Id}:{m2Name}), originalResult={origResultId}:{origName}, chosenResult={chosen.Id}:{chosenName}");
 
                         t.Result = chosen.Id;
                     }
