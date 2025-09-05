@@ -124,7 +124,7 @@ namespace FMLib.Randomizer
                         string chosenName = (chosen.Id >= 1 && chosen.Id <= Static.Cards.Length && Static.Cards[chosen.Id - 1] != null) ? Static.Cards[chosen.Id - 1].Name : "Unknown";
                         Logger.Info($"FrenchVanilla {caseLabel}: materials=({m1Id}:{m1Name}) + ({m2Id}:{m2Name}), originalResult={origResultId}:{origName}, chosenResult={chosen.Id}:{chosenName}");
 
-                        t.Result = chosen.Id - 1;
+                        t.Result = chosen.Id;
                     }
                 }
             }

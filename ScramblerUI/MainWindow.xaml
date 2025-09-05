@@ -8,7 +8,7 @@
         xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
         x:Class="FMScrambler.MainWindow"
                       mc:Ignorable="d"
-        Title="YGO! FM Ironcard Randomizer" Height="650" Width="800" ResizeMode="CanResize" GlowBrush="Black" OverlayBrush="Black" Icon="simonico.png" Controls:ControlsHelper.ContentCharacterCasing="Upper" Initialized="MetroWindow_Initialized">
+        Title="Yu-Gi-Oh! FM Randomizer" Height="650" Width="800" ResizeMode="CanResize" GlowBrush="Black" OverlayBrush="Black" Icon="simonico.png" Controls:ControlsHelper.ContentCharacterCasing="Upper" Initialized="MetroWindow_Initialized">
     <Controls:MetroWindow.DataContext>
         <local:MainViewModel/>
     </Controls:MetroWindow.DataContext>
