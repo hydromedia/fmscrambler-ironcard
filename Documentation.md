@@ -94,10 +94,10 @@ The main randomization configuration interface with extensive options:
 - **French Vanilla Fusion Threshold (%)**: Attack similarity window (0-100%) for French Vanilla mode. Higher percentages allow more diverse replacements.
 
 **Card Randomization Systems**
-- **Randomize Card Drops**: Modifies duelist drop tables with configurable rate ranges
-- **French Vanilla Drops**: Applies intelligent selection to card drops instead of pure randomization
-- **Randomize Duelist Decks**: Randomizes the 2048 cards in each duelist's deck
-- **French Vanilla Duelist Decks**: Applies intelligent selection to deck composition
+- **Randomize Card Drops**: Modifies duelist drop tables with configurable rate ranges (mutually exclusive with French Vanilla Drops)
+- **French Vanilla Drops**: Applies intelligent selection to card drops instead of pure randomization (mutually exclusive with Randomize Card Drops)
+- **Randomize Duelist Decks**: Randomizes the 2048 cards in each duelist's deck (mutually exclusive with French Vanilla Duelist Decks)
+- **French Vanilla Duelist Decks**: Applies intelligent selection to deck composition (mutually exclusive with Randomize Duelist Decks)
 
 **Card Statistics**
 - **ATK/DEF Complete Randomization**: Enables attack/defense value randomization with configurable ranges

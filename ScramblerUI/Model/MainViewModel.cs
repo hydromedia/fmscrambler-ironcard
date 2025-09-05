@@ -55,7 +55,7 @@ namespace FMScrambler.Model
         private int _textboxMinDefense = 1000;
         private int _textboxMaxDefense = 3000;
         private int _textboxMinCost = 0;
-        private int _textboxMaxCost = 999999;
+        private int _textboxMaxCost = 1000;
         private int _textboxMinDropRate = 4;
         private int _textboxMaxDropRate = 50;
         private bool _checkboxIsoSeed = true;
@@ -145,6 +145,23 @@ namespace FMScrambler.Model
                 _checkboxRandomCardDrops = value;
                 Static.RandomCardDrops = value;
                 PropertyChanged(this, new PropertyChangedEventArgs("CheckboxRandomCardDrops"));
+
+                // Enforce mutual exclusivity with French Vanilla Drops
+                if (!_suppressMutualExclusion && value)
+                {
+                    try
+                    {
+                        _suppressMutualExclusion = true;
+                        if (_checkboxRandomDropsFrenchVanilla)
+                        {
+                            _checkboxRandomDropsFrenchVanilla = false;
+                            Static.RandomDropsFrenchVanilla = false;
+                            PropertyChanged(this, new PropertyChangedEventArgs("CheckboxRandomDropsFrenchVanilla"));
+                        }
+                    }
+                    finally { _suppressMutualExclusion = false; }
+                }
+
                 onIsoCheckbox();
             }
         }
@@ -157,6 +174,23 @@ namespace FMScrambler.Model
                 _checkboxRandomDecks = value;
                 Static.RandomDecks = value;
                 PropertyChanged(this, new PropertyChangedEventArgs("CheckboxRandomDecks"));
+
+                // Enforce mutual exclusivity with French Vanilla Decks
+                if (!_suppressMutualExclusion && value)
+                {
+                    try
+                    {
+                        _suppressMutualExclusion = true;
+                        if (_checkboxRandomDecksFrenchVanilla)
+                        {
+                            _checkboxRandomDecksFrenchVanilla = false;
+                            Static.RandomDecksFrenchVanilla = false;
+                            PropertyChanged(this, new PropertyChangedEventArgs("CheckboxRandomDecksFrenchVanilla"));
+                        }
+                    }
+                    finally { _suppressMutualExclusion = false; }
+                }
+
                 onIsoCheckbox();
             }
         }
@@ -170,6 +204,23 @@ namespace FMScrambler.Model
                 _checkboxRandomDropsFrenchVanilla = value;
                 Static.RandomDropsFrenchVanilla = value;
                 PropertyChanged(this, new PropertyChangedEventArgs("CheckboxRandomDropsFrenchVanilla"));
+
+                // Enforce mutual exclusivity with Card Drops
+                if (!_suppressMutualExclusion && value)
+                {
+                    try
+                    {
+                        _suppressMutualExclusion = true;
+                        if (_checkboxRandomCardDrops)
+                        {
+                            _checkboxRandomCardDrops = false;
+                            Static.RandomCardDrops = false;
+                            PropertyChanged(this, new PropertyChangedEventArgs("CheckboxRandomCardDrops"));
+                        }
+                    }
+                    finally { _suppressMutualExclusion = false; }
+                }
+
                 onIsoCheckbox();
             }
         }
@@ -183,6 +234,23 @@ namespace FMScrambler.Model
                 _checkboxRandomDecksFrenchVanilla = value;
                 Static.RandomDecksFrenchVanilla = value;
                 PropertyChanged(this, new PropertyChangedEventArgs("CheckboxRandomDecksFrenchVanilla"));
+
+                // Enforce mutual exclusivity with Randomize Decks
+                if (!_suppressMutualExclusion && value)
+                {
+                    try
+                    {
+                        _suppressMutualExclusion = true;
+                        if (_checkboxRandomDecks)
+                        {
+                            _checkboxRandomDecks = false;
+                            Static.RandomDecks = false;
+                            PropertyChanged(this, new PropertyChangedEventArgs("CheckboxRandomDecks"));
+                        }
+                    }
+                    finally { _suppressMutualExclusion = false; }
+                }
+
                 onIsoCheckbox();
             }
         }

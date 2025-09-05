@@ -8,7 +8,7 @@
         xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
         x:Class="FMScrambler.MainWindow"
                       mc:Ignorable="d"
-        Title="Yu-Gi-Oh! FM Randomizer" Height="650" Width="800" ResizeMode="CanResize" GlowBrush="Black" OverlayBrush="Black" Icon="simonico.png" Controls:ControlsHelper.ContentCharacterCasing="Upper" Initialized="MetroWindow_Initialized">
+        Title="Yu-Gi-Oh! FM Randomizer" Height="650" Width="875" ResizeMode="CanResize" GlowBrush="Black" OverlayBrush="Black" Icon="simonico.png" Controls:ControlsHelper.ContentCharacterCasing="Upper" Initialized="MetroWindow_Initialized">
     <Controls:MetroWindow.DataContext>
         <local:MainViewModel/>
     </Controls:MetroWindow.DataContext>
@@ -16,7 +16,7 @@
         <SolidColorBrush Color="{DynamicResource {x:Static SystemColors.HotTrackColorKey}}"/>
     </Controls:MetroWindow.BorderBrush>
     <Grid UseLayoutRounding="False" Height="900" VerticalAlignment="Top">
-        <TabControl x:Name="tabControl" HorizontalAlignment="Left" Height="625" Margin="10,10,0,0" VerticalAlignment="Top" Width="770" Background="#FF3CACDC" BorderBrush="#FF3CACDC" Foreground="{x:Null}">
+        <TabControl x:Name="tabControl" HorizontalAlignment="Left" Height="625" Margin="10,10,0,0" VerticalAlignment="Top" Width="850" Background="#FF3CACDC" BorderBrush="#FF3CACDC" Foreground="{x:Null}">
             <TabItem Header="Action" BorderBrush="Black" Margin="3,-4,-32,4" Foreground="Black">
                 <TabItem.Background>
                     <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
@@ -25,7 +25,7 @@
                     </LinearGradientBrush>
                 </TabItem.Background>
                 <Grid Background="#FFE5E5E5">
-                    <GroupBox x:Name="grp_file" Header="File Options" HorizontalAlignment="Left" Height="114" Margin="10,10,0,0" VerticalAlignment="Top" Width="738" Controls:ControlsHelper.HeaderFontSize="13" Controls:ControlsHelper.HeaderFontWeight="Medium">
+                    <GroupBox x:Name="grp_file" Header="File Options" HorizontalAlignment="Left" Height="114" Margin="50,10,0,0" VerticalAlignment="Top" Width="740" Controls:ControlsHelper.HeaderFontSize="13" Controls:ControlsHelper.HeaderFontWeight="Medium">
                         <Grid Height="79" VerticalAlignment="Top" UseLayoutRounding="False" >
                             <Button x:Name="btn_loadiso" Content="Load SLUS/MRG" Margin="10,10,586,34" Controls:ControlsHelper.ContentCharacterCasing="Upper" Controls:ButtonHelper.CornerRadius="8" Padding="0" FontSize="11" Click="btn_loadiso1_Click" ToolTip="Load the SLUS_014.11 and WA_MRG.MRG. Will automatically try to load the WA_MRG.MRG if existing in the DATA folder."/>
                             <Label x:Name="lbl_pathdesc" Content="Path:" HorizontalAlignment="Left" Margin="9,50,0,0" VerticalAlignment="Top" Width="37"/>
@@ -34,13 +34,13 @@
                             <Button x:Name="btn_loadiso1" Content="Load Game (.cue/.bin)" Margin="147,10,402,34" Controls:ControlsHelper.ContentCharacterCasing="Upper" Controls:ButtonHelper.CornerRadius="8" Padding="0" FontSize="11" ToolTip="Load the SLUS_014.11 and WA_MRG.MRG. Will automatically try to load the WA_MRG.MRG if existing in the DATA folder." Click="btn_loadiso_Click"/>
                         </Grid>
                     </GroupBox>
-                    <GroupBox x:Name="grp_rando" Header="Seed Options" HorizontalAlignment="Left" Height="115" Margin="10,129,0,0" VerticalAlignment="Top" Width="343" Controls:ControlsHelper.HeaderFontWeight="Medium" Controls:ControlsHelper.HeaderMargin="0" Controls:ControlsHelper.HeaderFontSize="13">
+                    <GroupBox x:Name="grp_rando" Header="Seed Options" HorizontalAlignment="Left" Height="115" Margin="50,129,0,0" VerticalAlignment="Top" Width="343" Controls:ControlsHelper.HeaderFontWeight="Medium" Controls:ControlsHelper.HeaderMargin="0" Controls:ControlsHelper.HeaderFontSize="13">
                         <Grid Margin="0,0,-2,3">
                             <TextBox x:Name="txt_seed" Text="{Binding TextboxSeed, Mode=TwoWay}" MaxLength="9" TextWrapping="Wrap" FontWeight="Bold" TextAlignment="Center" Margin="2,8,8,36" VerticalContentAlignment="Center" Controls:TextBoxHelper.WatermarkAlignment="Justify" PreviewTextInput="NumberValidationTextBox" ToolTip="Seed" Initialized="txt_seed_Initialized" PreviewKeyDown="txt_seed_PreviewKeyDown" TextChanged="txt_seed_TextChanged" />
                             <Button x:Name="btn_genseed" Content="Generate Random" Height="26" VerticalAlignment="Top" Margin="2,46,8,0" Controls:ButtonHelper.CornerRadius="8" FontSize="11" FontWeight="Bold" Padding="0" Click="button_Click" ToolTip="Generate a random Seed."/>
                         </Grid>
                     </GroupBox>
-                    <GroupBox x:Name="grp_action" Header="Action" HorizontalAlignment="Left" Height="115" Margin="358,129,0,0" VerticalAlignment="Top" Width="390" Background="#FF3CACDC" Controls:ControlsHelper.HeaderFontSize="13" Controls:ControlsHelper.HeaderFontWeight="Medium">
+                    <GroupBox x:Name="grp_action" Header="Action" HorizontalAlignment="Left" Height="115" Margin="400,129,0,0" VerticalAlignment="Top" Width="390" Background="#FF3CACDC" Controls:ControlsHelper.HeaderFontSize="13" Controls:ControlsHelper.HeaderFontWeight="Medium">
                         <Grid Margin="0,0,-2,-2">
                             <Button x:Name="btn_perform" Content="Randomize!" HorizontalAlignment="Left" Margin="10,8,0,0" VerticalAlignment="Top" Width="362" Height="63" FontWeight="Bold" Controls:ButtonHelper.CornerRadius="8" Padding="0" FontSize="12" Click="btn_perform_Click" IsEnabled="False" ToolTip="Start the randomization process."/>
                         </Grid>
@@ -55,34 +55,37 @@
                     </LinearGradientBrush>
                 </TabItem.Background>
                 <Grid Background="#FFE5E5E5">
-                    <GroupBox x:Name="grp_more1" Header="Options" HorizontalAlignment="Left" Height="350" Margin="10,10,0,0" VerticalAlignment="Top" Width="409" Background="#FF3CACDC" Controls:ControlsHelper.HeaderFontSize="13" Controls:ControlsHelper.HeaderFontWeight="Medium" FontWeight="Bold">
+                    <GroupBox x:Name="grp_more1" Header="Options" HorizontalAlignment="Left" Height="450" Margin="10,10,0,0" VerticalAlignment="Top" Width="475" Background="#FF3CACDC" Controls:ControlsHelper.HeaderFontSize="13" Controls:ControlsHelper.HeaderFontWeight="Medium" FontWeight="Bold">
                         <Grid Margin="0,0,-2,5">
                             <CheckBox x:Name="chk_randomattributes" Content="Randomize Attributes" HorizontalAlignment="Left" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomAttributes, Mode=TwoWay}" />
-                            <CheckBox x:Name="chk_randomtypes" Content="Randomize Types" HorizontalAlignment="Left" Margin="210,0,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomTypes, Mode=TwoWay}" />
-                            <CheckBox x:Name="chk_randomguardianstars" Content="Randomize Guardian Stars" HorizontalAlignment="Left" Margin="0,23,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomGuardianStars, Mode=TwoWay}" />
-                            <CheckBox x:Name="chk_glitchgs" Content="Allow Glitch Guardian Stars" HorizontalAlignment="Left" Margin="0,46,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxGlitchGuardianStars, Mode=TwoWay}" />
-                            <CheckBox x:Name="chk_randomdrops" Content="Randomize Card Drops" HorizontalAlignment="Left" Margin="210,23,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomCardDrops, Mode=TwoWay}"/>
-                            <CheckBox x:Name="chk_randomdecks" Content="Randomize Duelist Decks" HorizontalAlignment="Left" Margin="210,46,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomDecks, Mode=TwoWay}"/>
-                            <CheckBox x:Name="chk_atkdefenabled" Content="ATK/DEF Complete Randomization" HorizontalAlignment="Left" Margin="0,68,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxAttackDefenseRandomizing, Mode=TwoWay}" Width="210" FontFamily="Segoe UI"/>
-                            <CheckBox x:Name="ch_glitch" Content="&quot;000&quot; Glitch Fusions" Margin="0,91,0,0" IsChecked="{Binding CheckboxGlitchCards, Mode=TwoWay}" FontFamily="Segoe UI" VerticalAlignment="Top" ToolTip="Allow glitchy fusions with an ID over 722." RenderTransformOrigin="0.244,-2.056" HorizontalAlignment="Left" Width="195"/>
-                            <CheckBox x:Name="chk_randomequips" Content="Randomize Equips" HorizontalAlignment="Left" Margin="210,69,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomEquips, Mode=TwoWay}"/>
-                            <CheckBox x:Name="chk_randomfusion" Content="Randomize Fusions" HorizontalAlignment="Left" Margin="210,92,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomFusions, FallbackValue=True, Mode=TwoWay}"/>
-                            <CheckBox x:Name="chk_randomfusion_fv" Content="French Vanilla Fusions" HorizontalAlignment="Left" Margin="210,115,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomFusionsFrenchVanilla, Mode=TwoWay}"/>
-                            <CheckBox x:Name="chk_fvFusionMaterials" Content="Use FV Fusion Material Types" HorizontalAlignment="Left" Margin="210,138,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxUseFvFusionMaterialTypes, Mode=TwoWay}" ToolTip="Allow FV to consider fusion materials' types when selecting replacements"/>
-                            <CheckBox x:Name="chk_randomstarchips" Content="Randomize Starchip Costs" HorizontalAlignment="Left" Margin="210,161,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomStarchips, Mode=TwoWay}"/>
-                            <CheckBox x:Name="chk_randomdrops_fv" Content="French Vanilla Drops" HorizontalAlignment="Left" Margin="0,115,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomDropsFrenchVanilla, Mode=TwoWay}"/>
-                            <CheckBox x:Name="chk_randomdecks_fv" Content="French Vanilla Duelist Decks" HorizontalAlignment="Left" Margin="0,138,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomDecksFrenchVanilla, Mode=TwoWay}"/>
+                            <CheckBox x:Name="chk_randomtypes" Content="Randomize Types" HorizontalAlignment="Left" Margin="0,23,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomTypes, Mode=TwoWay}" />
+                            <CheckBox x:Name="chk_randomguardianstars" Content="Randomize Guardian Stars" HorizontalAlignment="Left" Margin="0,46,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomGuardianStars, Mode=TwoWay}" />
+                            <CheckBox x:Name="chk_glitchgs" Content="Allow Glitch Guardian Stars" HorizontalAlignment="Left" Margin="0,69,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxGlitchGuardianStars, Mode=TwoWay}" />
+                            <CheckBox x:Name="chk_randomdrops" Content="Randomize Card Drops" HorizontalAlignment="Left" Margin="0,92,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomCardDrops, Mode=TwoWay}"/>
+                            <CheckBox x:Name="chk_randomdecks" Content="Randomize Duelist Decks" HorizontalAlignment="Left" Margin="0,115,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomDecks, Mode=TwoWay}"/>
+                            <CheckBox x:Name="chk_atkdefenabled" Content="ATK/DEF Range Randomization" HorizontalAlignment="Left" Margin="0,138,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxAttackDefenseRandomizing, Mode=TwoWay}" Width="210" FontFamily="Segoe UI"/>
+                            <CheckBox x:Name="ch_glitch" Content="&quot;000&quot; Glitch Fusions" Margin="0,161,0,0" IsChecked="{Binding CheckboxGlitchCards, Mode=TwoWay}" FontFamily="Segoe UI" VerticalAlignment="Top" ToolTip="Allow glitchy fusions with an ID over 722." RenderTransformOrigin="0.244,-2.056" HorizontalAlignment="Left" Width="195"/>
+                            <CheckBox x:Name="chk_randomequips" Content="Randomize Equips" HorizontalAlignment="Left" Margin="0,184,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomEquips, Mode=TwoWay}"/>
+                            <CheckBox x:Name="chk_randomfusion" Content="Randomize Fusions" HorizontalAlignment="Left" Margin="0,207,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomFusions, FallbackValue=True, Mode=TwoWay}"/>
+                            <CheckBox x:Name="chk_randomstarchips" Content="Randomize Starchip Costs" HorizontalAlignment="Left" Margin="0,230,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomStarchips, Mode=TwoWay}"/>
 
-                            <!-- Stats by Totals moved here -->
-                            <CheckBox x:Name="chk_statsByTotals" Content="Randomize Stats by Totals (BST)" HorizontalAlignment="Left" Margin="0,160,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomStatsByTotals, Mode=TwoWay}"/>
-                            <Label Content="Variance (%)" HorizontalAlignment="Left" Margin="0,183,0,0" VerticalAlignment="Top" />
-                            <Controls:NumericUpDown x:Name="txt_statVariance" HorizontalAlignment="Left" Margin="82,183,0,0" VerticalAlignment="Top" Width="80" HasDecimals="False" Maximum="100" Minimum="0" NumericInputMode="Numbers" SnapToMultipleOfInterval="True" Value="{Binding RandomStatVariance, Mode=TwoWay}"/>
-                            <Label Content="Max Multiplier" HorizontalAlignment="Left" Margin="210,183,0,0" VerticalAlignment="Top" />
-                            <Controls:NumericUpDown x:Name="txt_maxStatVariance" HorizontalAlignment="Left" Margin="305,183,0,0" VerticalAlignment="Top" Width="60" HasDecimals="True" Maximum="10" Minimum="1" Interval="0.1" NumericInputMode="Decimal" SnapToMultipleOfInterval="True" Value="{Binding MaximumStatVariance, Mode=TwoWay}"/>
+                            
+                            <CheckBox x:Name="chk_randomdrops_fv" Content="French Vanilla Drops" HorizontalAlignment="Left" Margin="225,92,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomDropsFrenchVanilla, Mode=TwoWay}"/>
+                            <CheckBox x:Name="chk_randomdecks_fv" Content="French Vanilla Duelist Decks" HorizontalAlignment="Left" Margin="225,115,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomDecksFrenchVanilla, Mode=TwoWay}"/>
+                            <CheckBox x:Name="chk_statsByTotals" Content="Randomize ATK/DEF by Total (BST)" HorizontalAlignment="Left" Margin="225,138,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomStatsByTotals, Mode=TwoWay}"/>
+                            <CheckBox x:Name="chk_randomfusion_fv" Content="French Vanilla Fusions" HorizontalAlignment="Left" Margin="225,207,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxRandomFusionsFrenchVanilla, Mode=TwoWay}"/>
+                            <CheckBox x:Name="chk_fvFusionMaterials" Content="Use FV Fusion Material Types" HorizontalAlignment="Left" Margin="225,230,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxUseFvFusionMaterialTypes, Mode=TwoWay}" ToolTip="Allow FV to consider fusion materials' types when selecting replacements"/>
+                            
+                            <Label Content="BST Variance %" HorizontalAlignment="Left" Margin="0,284,0,0" VerticalAlignment="Top" />
+                            <Controls:NumericUpDown x:Name="txt_statVariance" HorizontalAlignment="Left" Margin="135,284,0,0" VerticalAlignment="Top" Width="80" HasDecimals="False" Maximum="100" Minimum="0" NumericInputMode="Numbers" SnapToMultipleOfInterval="True" Value="{Binding RandomStatVariance, Mode=TwoWay}"/>
+                            
+                            <Label Content="BST Max Mult" HorizontalAlignment="Left" Margin="0,313,0,0" VerticalAlignment="Top" />
+                            <Controls:NumericUpDown x:Name="txt_maxStatVariance" HorizontalAlignment="Left" Margin="135,313,0,0" VerticalAlignment="Top" Width="60" HasDecimals="True" Maximum="10" Minimum="1" Interval="0.1" NumericInputMode="Decimal" SnapToMultipleOfInterval="True" Value="{Binding MaximumStatVariance, Mode=TwoWay}"/>
 
-                            <Label Content="French Vanilla Fusion Threshold (%)" HorizontalAlignment="Left" Margin="0,215,0,0" VerticalAlignment="Top" />
-                            <Controls:NumericUpDown x:Name="txt_fusionThreshold" HorizontalAlignment="Left" Margin="210,215,0,0" VerticalAlignment="Top" Width="120" HasDecimals="False" Maximum="100" Minimum="0" NumericInputMode="Numbers" SnapToMultipleOfInterval="True" Value="{Binding FusionThresholdPercent, Mode=TwoWay}"/>
-                            <GroupBox Header="Drop rate" HorizontalAlignment="Left" Height="61" Margin="10,245,0,-10" VerticalAlignment="Top" Width="381" IsEnabled="{Binding CheckboxRandomCardDrops, Mode=OneWay}">
+                            <Label Content="FV Fusion Threshold %" HorizontalAlignment="Left" Margin="0,255,0,0" VerticalAlignment="Top" />
+                            <Controls:NumericUpDown x:Name="txt_fusionThreshold" HorizontalAlignment="Left" Margin="135,255,0,0" VerticalAlignment="Top" Width="80" HasDecimals="False" Maximum="100" Minimum="0" NumericInputMode="Numbers" SnapToMultipleOfInterval="True" Value="{Binding FusionThresholdPercent, Mode=TwoWay}"/>
+                            
+                            <GroupBox Header="Drop rate" HorizontalAlignment="Left" Height="61" Margin="30,344,0,-10" VerticalAlignment="Top" Width="381" IsEnabled="{Binding CheckboxRandomCardDrops, Mode=OneWay}">
                                 <Grid HorizontalAlignment="Left" Height="56" Margin="0,-27,0,-3" VerticalAlignment="Top" Width="381">
                                     <Controls:NumericUpDown x:Name="txt_maxDropRate" HorizontalAlignment="Left" Margin="251,30,0,0" VerticalAlignment="Top" Width="120" HasDecimals="False" Maximum="2048" Minimum="1" NumericInputMode="Numbers" SnapToMultipleOfInterval="True" Value="{Binding TextboxMaxDropRate, Mode=TwoWay}"/>
                                     <Controls:NumericUpDown x:Name="txt_minDropRate" HorizontalAlignment="Left" VerticalAlignment="Top" Width="120" HasDecimals="False" Maximum="2048" Minimum="1" NumericInputMode="Numbers" SnapToMultipleOfInterval="True" Value="{Binding TextboxMinDropRate, Mode=TwoWay}" Margin="53,30,0,0"/>
@@ -92,7 +95,7 @@
                             </GroupBox>
                         </Grid>
                     </GroupBox>
-                    <GroupBox x:Name="grp_atkdef" Header="ATK/DEF Options" HorizontalAlignment="Left" Height="210" Margin="424,10,0,0" VerticalAlignment="Top" Width="324" Controls:ControlsHelper.HeaderFontSize="13" Controls:ControlsHelper.HeaderFontWeight="Medium" IsEnabled="{Binding CheckboxAttackDefenseRandomizing, Mode=OneWay}" MouseUp="grp_atkdef_MouseUp" FontWeight="Bold">
+                    <GroupBox x:Name="grp_atkdef" Header="ATK/DEF Options" HorizontalAlignment="Left" Height="210" Margin="500,10,0,0" VerticalAlignment="Top" Width="324" Controls:ControlsHelper.HeaderFontSize="13" Controls:ControlsHelper.HeaderFontWeight="Medium" IsEnabled="{Binding CheckboxAttackDefenseRandomizing, Mode=OneWay}" MouseUp="grp_atkdef_MouseUp" FontWeight="Bold">
                         <Grid x:Name="grid_grpatkdef" Height="190" Width="314" UseLayoutRounding="False" Margin="0" >
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="187*"/>
@@ -112,7 +115,7 @@
 
                         </Grid>
                     </GroupBox>
-                    <GroupBox x:Name="grp_strchipcost" Header="STARCHIP COSTS" HorizontalAlignment="Left" Height="90" Margin="424,226,0,0" VerticalAlignment="Top" Width="324" FontWeight="Bold" IsEnabled="{Binding CheckboxRandomStarchips, Mode=OneWay}">
+                    <GroupBox x:Name="grp_strchipcost" Header="STARCHIP COSTS" HorizontalAlignment="Left" Height="90" Margin="500,226,0,0" VerticalAlignment="Top" Width="324" FontWeight="Bold" IsEnabled="{Binding CheckboxRandomStarchips, Mode=OneWay}">
                         <Grid x:Name="grid_grstrchipcost" HorizontalAlignment="Left" Height="66" Margin="10,0,0,-1" VerticalAlignment="Top" Width="300">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="41*"/>
@@ -134,7 +137,7 @@
                     </LinearGradientBrush>
                 </TabItem.Background>
                 <Grid Background="#FFE5E5E5">
-                    <GroupBox x:Name="grp_settings" Header="Options" HorizontalAlignment="Left" Height="256" Margin="10,10,0,0" VerticalAlignment="Top" Width="738" Background="#FF3CACDC" Controls:ControlsHelper.HeaderFontSize="13" Controls:ControlsHelper.HeaderFontWeight="Medium">
+                    <GroupBox x:Name="grp_settings" Header="Options" HorizontalAlignment="Left" Height="256" Margin="10,10,0,0" VerticalAlignment="Top" Width="825" Background="#FF3CACDC" Controls:ControlsHelper.HeaderFontSize="13" Controls:ControlsHelper.HeaderFontWeight="Medium">
                         <Grid Margin="0">
                             <Label x:Name="lbl_isoExampleHeader" Content="Example:" HorizontalAlignment="Left" Margin="11,36,0,0" VerticalAlignment="Top" Width="53" Padding="2"/>
                             <CheckBox x:Name="chk_isoSeed" Content="Seed" HorizontalAlignment="Left" Margin="10,10,0,0" VerticalAlignment="Top" IsChecked="{Binding CheckboxIsoSeed, Mode=TwoWay}"/>
@@ -154,7 +157,23 @@
                     </LinearGradientBrush>
                 </TabItem.Background>
                 <Grid Background="#FFE5E5E5">
-                    <TextBlock x:Name="txtb_credits1" HorizontalAlignment="Left" Height="256" Margin="10,10,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="738" TextAlignment="Center" LineHeight="10" FontSize="11"><Run Text="This tool was created by "/><Run FontWeight="Bold" Text="duke1102 "/><Run Text="for the Playstation game &quot;Yu-Gi-Oh! Forbidden Memories&quot; (NTSC, USA version)."/><LineBreak/><Run Text="This software is licensed under an "/><Run FontWeight="Bold" Text="MIT license"/><Run Text=", you can find a copy in the folder of the tool under "/><Run FontWeight="Bold" Text="&quot;LICENSE&quot;"/><Run Text="."/><LineBreak/><Run/><LineBreak/><Run FontSize="10" Text="Credits to "/><Run FontWeight="Bold" FontSize="10" Text="Neto Rpg "/><Run FontSize="10" Text="and "/><Run FontWeight="Bold" FontSize="10" Text="RyuuzakiL5"/><Run FontSize="10" Text=" for their "/><Run FontWeight="Bold" FontSize="10" Text="FM Tool ALPHA"/><Run FontSize="10" Text=", "/><LineBreak/><Run FontSize="10" Text="which helped me out a whole lot with reading/manipulating the game files."/><LineBreak/><Run FontSize="10" Text="Show them some love!"/><LineBreak/><Run FontSize="10"/><LineBreak/><Run FontSize="10" Text="You can find precompiled binaries and the source code of this tool at Github."/><LineBreak/><Run FontWeight="Bold" FontStyle="Italic" FontSize="10" Text="https://github.com/hydromedia/fmscrambler-ironcard"/><LineBreak/><Run FontSize="10"/><LineBreak/><Run FontSize="10" Text="Feel free to comment, leave feedback, bug reports, fork or contribute!"/><LineBreak/><Run FontSize="10"/><LineBreak/><Run FontSize="10"/><LineBreak/><Run FontSize="10" Text="Special thanks to the Yu-Gi-Oh! Forbidden Memories Speedrun Community, especially the Discord Server. "/><Run FontWeight="Bold" FontSize="10" Text="You guys are awesome!"/><LineBreak/><Run FontWeight="Bold" FontSize="10"/><LineBreak/><Run FontWeight="Bold" FontSize="10" Text="THANKS TO DUKE1102 for the original repo! Thanks for feedback/playtesting goes to Totozigemm, GenericMadScientist, Xer_91 and gfc_marcus."/></TextBlock>
+                    <TextBlock x:Name="txtb_credits1" HorizontalAlignment="Left" Height="256" Margin="10,10,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="825" TextAlignment="Center" LineHeight="10" FontSize="11">
+                        <Run Text="This tool was created by "/><Run FontWeight="Bold" Text="duke1102 "/><Run Text="for the Playstation game &quot;Yu-Gi-Oh! Forbidden Memories&quot; (NTSC, USA version)."/>
+                        <LineBreak/>
+                        <Run Text="French Vanilla, Stat Total (BST) randomization and other updates added by "/><Run FontWeight="Bold" Text="hydromedia "/><Run Text="."/>
+                        <LineBreak/>
+                        <Run Text="This software is licensed under an "/><Run FontWeight="Bold" Text="MIT license"/><Run Text=", you can find a copy in the folder of the tool under "/><Run FontWeight="Bold" Text="&quot;LICENSE&quot;"/>
+                        <Run Text="."/><LineBreak/><Run/><LineBreak/><Run FontSize="10" Text="Credits to "/><Run FontWeight="Bold" FontSize="10" Text="Neto Rpg "/><Run FontSize="10" Text="and "/>
+                        <Run FontWeight="Bold" FontSize="10" Text="RyuuzakiL5"/><Run FontSize="10" Text=" for their "/><Run FontWeight="Bold" FontSize="10" Text="FM Tool ALPHA"/><Run FontSize="10" Text=", "/><LineBreak/>
+                        <Run FontSize="10" Text="which helped me out a whole lot with reading/manipulating the game files."/><LineBreak/><Run FontSize="10" Text="Show them some love!"/><LineBreak/><Run FontSize="10"/><LineBreak/>
+                        <Run FontSize="10" Text="You can find precompiled binaries and the source code of this tool at Github."/><LineBreak/><Run FontWeight="Bold" FontStyle="Italic" FontSize="10" Text="https://github.com/hydromedia/fmscrambler-ironcard"/>
+                        <LineBreak/>
+                        <Run FontSize="10"/>
+                        <LineBreak/>
+                        <Run FontSize="10" Text="Feel free to comment, leave feedback, bug reports, fork or contribute!"/><LineBreak/><Run FontSize="10"/><LineBreak/><Run FontSize="10"/>
+                        <LineBreak/>
+                        <Run FontSize="10" Text="Special thanks to the Yu-Gi-Oh! Forbidden Memories Speedrun Community, especially the Discord Server. "/><Run FontWeight="Bold" FontSize="10" Text="You guys are awesome!"/><LineBreak/><Run FontWeight="Bold" FontSize="10"/><LineBreak/><Run FontWeight="Bold" FontSize="10" Text="THANKS TO DUKE1102 for the original repo! Thanks for feedback/playtesting goes to Totozigemm, GenericMadScientist, Xer_91 and gfc_marcus."/>
+                    </TextBlock>
                 </Grid>
             </TabItem>
         </TabControl>
